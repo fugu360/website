@@ -1,91 +1,147 @@
-const DerivativesPricingGraphic = () => (
-  <svg
-    viewBox="0 0 800 400"
-    className="w-full h-full"
-    preserveAspectRatio="xMidYMid slice"
-    xmlns="http://www.w3.org/2000/svg"
-  >
-    {/* White background */}
-    <rect width="800" height="400" fill="white" />
+import { useLanguage } from "@/lib/i18n";
+import { AxisText, ChartShell } from "./ChartShell";
+import { C, P, linePath, seeded } from "./chartTheme";
 
-    {/* Chart plot area background */}
-    <rect x="75" y="25" width="665" height="218" fill="#f9fafb" />
+// Monte Carlo price paths under geometric Brownian motion, with the terminal distribution on the right.
+const S0 = 100;
+const K = 115;
+const MU = 0.06;
+const SIGMA = 0.24;
+const STEPS = 50;
+const PATHS = 48;
+const RIGHT = 590;
+const Y_MIN = 50;
+const Y_MAX = 180;
 
-    {/* Grid — horizontal */}
-    {[50, 82, 114, 146, 178, 210].map((y) => (
-      <line key={y} x1="75" y1={y} x2="740" y2={y} stroke="#e5e7eb" strokeWidth="1" />
-    ))}
-    {/* Grid — vertical */}
-    {[75, 208, 341, 474, 607, 740].map((x) => (
-      <line key={x} x1={x} y1="25" x2={x} y2="243" stroke="#e5e7eb" strokeWidth="1" />
-    ))}
+const toX = (step: number) => P.left + (step / STEPS) * (RIGHT - P.left);
+const toY = (s: number) => P.bottom - ((s - Y_MIN) / (Y_MAX - Y_MIN)) * (P.bottom - P.top);
+const clampY = (s: number) => Math.min(Y_MAX, Math.max(Y_MIN, s));
 
-    {/* Strike K (orange dashed) */}
-    <line x1="75" y1="98" x2="740" y2="98" stroke="#ff7f0e" strokeWidth="1.5" strokeDasharray="8,5" />
-    <text x="746" y="102" fill="#ff7f0e" fontSize="12" fontFamily="Arial, sans-serif" fontWeight="700">K</text>
+const rand = seeded(7);
+const normal = () => {
+  const u = Math.max(rand(), 1e-9);
+  const v = rand();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+};
 
-    {/* Simulation paths — light blue, semi-transparent */}
-    <polyline fill="none" stroke="rgba(31,119,180,0.18)" strokeWidth="1.5"
-      points="75,132 185,108 295,82 405,60 515,43 625,32 740,28" />
-    <polyline fill="none" stroke="rgba(31,119,180,0.18)" strokeWidth="1.5"
-      points="75,132 185,116 295,100 405,86 515,72 625,62 740,55" />
-    <polyline fill="none" stroke="rgba(31,119,180,0.18)" strokeWidth="1.5"
-      points="75,132 185,124 295,114 405,105 515,97 625,90 740,85" />
-    <polyline fill="none" stroke="rgba(31,119,180,0.18)" strokeWidth="1.5"
-      points="75,132 185,114 295,128 405,106 515,90 625,100 740,87" />
-    <polyline fill="none" stroke="rgba(31,119,180,0.18)" strokeWidth="1.5"
-      points="75,132 185,120 295,106 405,116 515,98 625,110 740,93" />
-    <polyline fill="none" stroke="rgba(31,119,180,0.18)" strokeWidth="1.5"
-      points="75,132 185,134 295,130 405,136 515,130 625,136 740,132" />
-    <polyline fill="none" stroke="rgba(31,119,180,0.18)" strokeWidth="1.5"
-      points="75,132 185,137 295,142 405,138 515,144 625,140 740,142" />
-    <polyline fill="none" stroke="rgba(31,119,180,0.18)" strokeWidth="1.5"
-      points="75,132 185,140 295,150 405,160 515,168 625,175 740,180" />
-    <polyline fill="none" stroke="rgba(31,119,180,0.18)" strokeWidth="1.5"
-      points="75,132 185,145 295,160 405,176 515,190 625,202 740,210" />
-    <polyline fill="none" stroke="rgba(31,119,180,0.18)" strokeWidth="1.5"
-      points="75,132 185,150 295,170 405,192 515,210 625,224 740,234" />
-    <polyline fill="none" stroke="rgba(31,119,180,0.18)" strokeWidth="1.5"
-      points="75,132 185,142 295,155 405,168 515,162 625,178 740,188" />
-    <polyline fill="none" stroke="rgba(31,119,180,0.18)" strokeWidth="1.5"
-      points="75,132 185,116 295,132 405,113 515,100 625,112 740,104" />
+const dt = 1 / STEPS;
+const paths: number[][] = Array.from({ length: PATHS }, () => {
+  const p = [S0];
+  for (let i = 1; i <= STEPS; i++) {
+    const prev = p[i - 1];
+    p.push(prev * Math.exp((MU - 0.5 * SIGMA ** 2) * dt + SIGMA * Math.sqrt(dt) * normal()));
+  }
+  return p;
+});
+const expected = Array.from({ length: STEPS + 1 }, (_, i) => S0 * Math.exp(MU * i * dt));
 
-    {/* Expected value E[S(t)] — bold matplotlib blue */}
-    <polyline fill="none" stroke="#1f77b4" strokeWidth="2.5"
-      points="75,132 185,125 295,118 405,112 515,106 625,100 740,94" />
+// Histogram of terminal prices.
+const BIN = 10;
+const bins = Array.from({ length: (Y_MAX - Y_MIN) / BIN }, (_, i) => ({ lo: Y_MIN + i * BIN, n: 0 }));
+paths.forEach((p) => {
+  const s = clampY(p[STEPS]);
+  const idx = Math.min(bins.length - 1, Math.floor((s - Y_MIN) / BIN));
+  bins[idx].n += 1;
+});
+const maxN = Math.max(...bins.map((b) => b.n));
+const inTheMoney = paths.filter((p) => p[STEPS] > K).length;
 
-    {/* Axes */}
-    <line x1="75" y1="25" x2="75" y2="243" stroke="#9ca3af" strokeWidth="1.5" />
-    <line x1="75" y1="243" x2="740" y2="243" stroke="#9ca3af" strokeWidth="1.5" />
+const DerivativesPricingGraphic = () => {
+  const { isEnglish } = useLanguage();
+  const t = isEnglish
+    ? {
+        title: "Monte Carlo simulation",
+        subtitle: `Geometric Brownian motion · ${PATHS} paths · ${inTheMoney} end above strike K`,
+        x: "Trading year",
+        y: "Price S(t)",
+        mean: "E[S(t)]",
+        strike: "Strike K",
+        dist: "Distribution at T",
+      }
+    : {
+        title: "Monte-Carlo-Simulation",
+        subtitle: `Geometrische Brownsche Bewegung · ${PATHS} Pfade · ${inTheMoney} enden über dem Strike K`,
+        x: "Handelsjahr",
+        y: "Kurs S(t)",
+        mean: "E[S(t)]",
+        strike: "Strike K",
+        dist: "Verteilung bei T",
+      };
 
-    {/* S₀ dot and label */}
-    <circle cx="75" cy="132" r="5" fill="#1f77b4" />
-    <text x="64" y="136" fill="#4b5563" fontSize="11" fontFamily="Arial, sans-serif" textAnchor="end">S₀</text>
+  const histX = RIGHT + 18;
+  const histW = 100;
 
-    {/* Axis labels */}
-    <text x="407" y="264" fill="#6b7280" fontSize="12" fontFamily="Arial, sans-serif" textAnchor="middle">
-      t (Handelstage)
-    </text>
-    <text x="30" y="132" fill="#6b7280" fontSize="12" fontFamily="Arial, sans-serif"
-      textAnchor="middle" transform="rotate(-90 30 132)">
-      S(t)
-    </text>
+  return (
+    <ChartShell title={t.title} subtitle={t.subtitle} label={t.title}>
+      <defs>
+        <clipPath id="mc-plot">
+          <rect x={P.left} y={P.top - 4} width={RIGHT - P.left} height={P.bottom - P.top + 8} />
+        </clipPath>
+      </defs>
 
-    {/* Title */}
-    <text x="407" y="14" fill="#111827" fontSize="13" fontFamily="Arial, sans-serif"
-      textAnchor="middle" fontWeight="600">
-      Monte Carlo Simulation — Geometrische Brownsche Bewegung
-    </text>
+      {/* grid */}
+      {[60, 90, 120, 150, 180].map((v) => (
+        <g key={v}>
+          <line x1={P.left} x2={histX + histW} y1={toY(v)} y2={toY(v)} stroke={C.grid} strokeDasharray="4 5" />
+          <AxisText x={P.left - 12} y={toY(v) + 4} anchor="end">
+            {v}
+          </AxisText>
+        </g>
+      ))}
+      <line x1={P.left} x2={RIGHT} y1={P.bottom} y2={P.bottom} stroke={C.faint} />
+      {["0", "¼", "½", "¾", "1"].map((label, i) => (
+        <AxisText key={label} x={toX((i * STEPS) / 4)} y={P.bottom + 24}>
+          {label}
+        </AxisText>
+      ))}
+      <AxisText x={(P.left + RIGHT) / 2} y={P.bottom + 52}>
+        {t.x}
+      </AxisText>
+      <AxisText x={P.left - 48} y={(P.top + P.bottom) / 2} rotate>
+        {t.y}
+      </AxisText>
 
-    {/* Legend box */}
-    <rect x="538" y="163" width="194" height="72" fill="white" stroke="#e5e7eb" strokeWidth="1" rx="3" />
-    <line x1="548" y1="181" x2="578" y2="181" stroke="rgba(31,119,180,0.4)" strokeWidth="1.5" />
-    <text x="584" y="185" fill="#374151" fontSize="11" fontFamily="Arial, sans-serif">Simulationspfade</text>
-    <line x1="548" y1="199" x2="578" y2="199" stroke="#1f77b4" strokeWidth="2.5" />
-    <text x="584" y="203" fill="#374151" fontSize="11" fontFamily="Arial, sans-serif">E[S(t)]</text>
-    <line x1="548" y1="217" x2="578" y2="217" stroke="#ff7f0e" strokeWidth="1.5" strokeDasharray="8,5" />
-    <text x="584" y="221" fill="#374151" fontSize="11" fontFamily="Arial, sans-serif">Strike K</text>
-  </svg>
-);
+      {/* simulated paths */}
+      <g clipPath="url(#mc-plot)">
+        {paths.map((p, i) => (
+          <path
+            key={i}
+            d={linePath(p.map((s, j) => [toX(j), toY(s)]))}
+            fill="none"
+            stroke={p[STEPS] > K ? C.accent : C.faint}
+            strokeOpacity={p[STEPS] > K ? 0.38 : 0.55}
+            strokeWidth={1.2}
+          />
+        ))}
+      </g>
+
+      {/* strike */}
+      <line x1={P.left} x2={histX + histW} y1={toY(K)} y2={toY(K)} stroke={C.warm} strokeWidth={2} strokeDasharray="8 5" />
+      <rect x={P.left + 8} y={toY(K) - 24} width={70} height={19} rx={9.5} fill={C.warm} />
+      <text x={P.left + 43} y={toY(K) - 10.5} fill="#fff" fontSize={11.5} fontWeight={650} fontFamily={C.font} textAnchor="middle">
+        {t.strike}
+      </text>
+
+      {/* expected value */}
+      <path d={linePath(expected.map((s, j) => [toX(j), toY(s)]))} fill="none" stroke={C.ink} strokeWidth={3} strokeLinecap="round" />
+      <circle cx={toX(0)} cy={toY(S0)} r={5} fill={C.ink} />
+      <text x={toX(STEPS) - 6} y={toY(expected[STEPS]) + 22} fill={C.ink} fontSize={13} fontWeight={650} fontFamily={C.font} textAnchor="end">
+        {t.mean}
+      </text>
+
+      {/* terminal distribution */}
+      <line x1={histX} x2={histX} y1={P.top} y2={P.bottom} stroke={C.faint} />
+      {bins.map((b) => {
+        const w = (b.n / maxN) * histW;
+        const yTop = toY(b.lo + BIN);
+        const h = toY(b.lo) - yTop - 2;
+        return <rect key={b.lo} x={histX} y={yTop + 1} width={w} height={h} rx={2} fill={b.lo >= K ? C.accent : C.faint} fillOpacity={b.lo >= K ? 0.85 : 0.8} />;
+      })}
+      <AxisText x={histX + histW / 2} y={P.bottom + 24}>
+        {t.dist}
+      </AxisText>
+    </ChartShell>
+  );
+};
 
 export default DerivativesPricingGraphic;

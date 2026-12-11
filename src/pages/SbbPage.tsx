@@ -124,14 +124,35 @@ const DepartureBoard = ({ t }: { t: SbbContent }) => (
 
 const CountUp = ({ value, decimals = 0, prefix = "", suffix = "" }: { value: number; decimals?: number; prefix?: string; suffix?: string }) => {
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-60px" });
   const [current, setCurrent] = useState(0);
 
+  // Own observer per number: framer's shared useInView left some counters at 0 on mobile.
   useEffect(() => {
-    if (!inView) return;
-    const controls = animate(0, value, { duration: 1.3, ease: "easeOut", onUpdate: setCurrent });
-    return () => controls.stop();
-  }, [inView, value]);
+    const el = ref.current;
+    if (!el) return;
+    let controls: ReturnType<typeof animate> | undefined;
+    let fallback: number | undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        controls = animate(0, value, { duration: 1.3, ease: "easeOut", onUpdate: setCurrent });
+        // If animation frames are throttled (background tab, power saving), still land on the real number.
+        fallback = window.setTimeout(() => {
+          controls?.stop();
+          setCurrent(value);
+        }, 1500);
+      },
+      { threshold: 0.5 },
+    );
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      controls?.stop();
+      window.clearTimeout(fallback);
+      setCurrent(value);
+    };
+  }, [value]);
 
   return (
     <span ref={ref} className="tabular-nums">
@@ -713,21 +734,23 @@ const SbbPage = () => {
           <div className="mt-10">
             <Timeline t={t} />
           </div>
-          <div className="mt-14 flex flex-wrap items-center gap-3">
-            <span className="mr-2 font-bold">{t.docs.title}</span>
-            {t.docs.links.map((link) => (
-              <a
-                key={link.href}
-                href={encodeURI(link.href)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-bold transition-colors hover:border-[#EB0000] hover:text-[#EB0000]"
-                style={{ borderColor: LINE }}
-              >
-                <FileText size={15} />
-                {link.label}
-              </a>
-            ))}
+          <div className="mt-14 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
+            <p className="mb-3 font-bold sm:mb-0 sm:mr-2">{t.docs.title}</p>
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-3">
+              {t.docs.links.map((link) => (
+                <a
+                  key={link.href}
+                  href={encodeURI(link.href)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex min-w-0 items-center gap-2 rounded-xl border bg-white px-3 py-2.5 text-sm font-bold transition-colors hover:border-[#EB0000] hover:text-[#EB0000] sm:inline-flex sm:rounded-full sm:px-4 sm:py-2"
+                  style={{ borderColor: LINE }}
+                >
+                  <FileText size={15} className="shrink-0" style={{ color: RED }} />
+                  <span className="leading-tight">{link.label}</span>
+                </a>
+              ))}
+            </div>
           </div>
         </div>
       </section>

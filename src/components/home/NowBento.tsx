@@ -93,8 +93,8 @@ const NowBento = () => {
             <img
               src={encodeURI(portraitSrc)}
               alt={t.portraitAlt}
-              className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 [transform:scale(1.7)] group-hover:[transform:scale(1.78)]"
-              style={{ objectPosition: "53% 50%", transformOrigin: "56% 20%" }}
+              className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+              style={{ objectPosition: "35% 18%" }}
               loading="lazy"
             />
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-6 pt-20">

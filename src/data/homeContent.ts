@@ -4,7 +4,7 @@ export const contactEmail = "oehrli.benjamin@gmail.com";
 export const linkedinUrl = "https://www.linkedin.com/in/benjamin-oehrli/";
 export const githubUrl = "https://github.com/fugu360";
 
-export const portraitSrc = "/assets/about me/WhatsApp Image 2026-02-10 at 19.20.22.jpeg";
+export const portraitSrc = "/assets/about me/portrait-benjamin.jpg";
 
 export type PathKind = "work" | "edu";
 
@@ -39,6 +39,8 @@ type HomeContent = {
     shuffle: string;
     reset: string;
     addPoint: string;
+    stop: string;
+    dragMe: string;
     label: string;
   };
   now: {
@@ -114,15 +116,17 @@ export const homeContent: Record<Language, HomeContent> = {
       ctaContact: "Kontakt",
     },
     optimizer: {
-      hint: "Probier es aus: Klick ins Feld für neue Stopps oder zieh sie herum. Die Route optimiert sich live.",
+      hint: "Eine Rundreise ab Bern. Zieh eine Stadt an einen neuen Ort oder klick ins leere Feld für einen weiteren Stopp. Die Route passt sich live an.",
       stops: "Stopps",
       naive: "Ohne Plan",
       optimized: "Optimiert",
       saved: "kürzer",
-      shuffle: "Neu mischen",
+      shuffle: "Andere Städte",
       reset: "Zurücksetzen",
       addPoint: "Stopp hinzufügen",
-      label: "Interaktive Routenoptimierung",
+      stop: "Stopp",
+      dragMe: "Zieh mich",
+      label: "Rundreise Schweiz · live optimiert",
     },
     now: {
       eyebrow: "Profil",
@@ -270,15 +274,17 @@ export const homeContent: Record<Language, HomeContent> = {
       ctaContact: "Contact",
     },
     optimizer: {
-      hint: "Try it: click the field to add stops or drag them around. The route re-optimises live.",
+      hint: "A round trip from Bern. Drag a town somewhere new or click an empty spot to add another stop. The route adapts live.",
       stops: "Stops",
       naive: "No plan",
       optimized: "Optimised",
       saved: "shorter",
-      shuffle: "Shuffle",
+      shuffle: "Other towns",
       reset: "Reset",
       addPoint: "Add stop",
-      label: "Interactive route optimisation",
+      stop: "Stop",
+      dragMe: "Drag me",
+      label: "Swiss round trip · optimised live",
     },
     now: {
       eyebrow: "Profile",

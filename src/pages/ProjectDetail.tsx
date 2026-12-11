@@ -439,7 +439,7 @@ u.d.N. \quad
             {showBachelorModel && graphicComponents["bachelorarbeit"] && (() => {
               const Graphic = graphicComponents["bachelorarbeit"];
               return (
-                <div className="mt-6 bg-card border border-border rounded-xl overflow-hidden aspect-[2/1]">
+                <div className="mt-6 bg-card border border-border rounded-xl overflow-hidden aspect-[16/10]">
                   <Graphic />
                 </div>
               );
@@ -447,7 +447,7 @@ u.d.N. \quad
             {showMasterModel && graphicComponents["masterarbeit"] && (() => {
               const Graphic = graphicComponents["masterarbeit"];
               return (
-                <div className="mt-6 bg-card border border-border rounded-xl overflow-hidden aspect-[2/1]">
+                <div className="mt-6 bg-card border border-border rounded-xl overflow-hidden aspect-[16/10]">
                   <Graphic />
                 </div>
               );
@@ -556,7 +556,7 @@ u.d.N. \quad
             {project.slug && graphicComponents[project.slug] && (() => {
               const Graphic = graphicComponents[project.slug];
               return (
-                <div className="mt-6 bg-card border border-border rounded-xl overflow-hidden aspect-[2/1]">
+                <div className="mt-6 bg-card border border-border rounded-xl overflow-hidden aspect-[16/10]">
                   <Graphic />
                 </div>
               );

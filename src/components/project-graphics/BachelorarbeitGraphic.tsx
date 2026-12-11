@@ -1,99 +1,103 @@
-// Pareto-Frontier: x = Leistungsähnlichkeit →, y = Diversität ↑ (SVG y-inverted: low y = high diversity)
+import { useLanguage } from "@/lib/i18n";
+import { AxisText, ChartShell } from "./ChartShell";
+import { C, P, seeded, smoothPath } from "./chartTheme";
 
-const paretoPoints: [number, number][] = [
-  [85, 32], [160, 60], [240, 90], [320, 120],
-  [400, 148], [478, 175], [555, 202], [630, 225], [705, 238],
-];
+// Pareto frontier between similarity of group performance (x) and diversity (y), both "higher is better".
+const RIGHT = 700;
+const toX = (v: number) => P.left + v * (RIGHT - P.left);
+const toY = (v: number) => P.bottom - v * (P.bottom - P.top);
 
-const dominated: [number, number][] = [
-  [100, 90], [120, 130], [150, 110], [175, 150], [200, 118],
-  [225, 160], [255, 132], [280, 168], [305, 148], [318, 182],
-  [340, 170], [362, 190], [382, 180], [402, 196], [425, 206],
-  [450, 200], [480, 216], [502, 210], [522, 220], [548, 226],
-  [572, 232], [600, 236], [622, 238], [648, 238], [670, 238],
-  [135, 182], [205, 190], [305, 210], [405, 228], [138, 236],
-];
+// Frontier: concave trade-off curve.
+const frontier = Array.from({ length: 9 }, (_, i) => {
+  const x = 0.08 + i * 0.105;
+  const y = Math.sqrt(Math.max(0, 1 - x ** 2.2)) * 0.92;
+  return [x, y] as [number, number];
+});
+
+// Dominated solutions: random points below the frontier.
+const rand = seeded(42);
+const dominated: [number, number][] = [];
+while (dominated.length < 46) {
+  const x = 0.05 + rand() * 0.84;
+  const yMax = Math.sqrt(Math.max(0, 1 - x ** 2.2)) * 0.92;
+  const y = rand() * yMax * 0.9;
+  const inLabel = x > 0.27 && x < 0.66 && y > 0.6;
+  if (yMax - y > 0.05 && !inLabel) dominated.push([x, y]);
+}
 
 const BachelorarbeitGraphic = () => {
-  const ptStr = paretoPoints.map(([x, y]) => `${x},${y}`).join(" ");
+  const { isEnglish } = useLanguage();
+  const t = isEnglish
+    ? {
+        title: "Pareto frontier",
+        subtitle: "Diversity vs. similar performance of the groups (MILP)",
+        x: "Similar performance between groups →",
+        y: "Diversity →",
+        frontier: "Pareto frontier",
+        dominated: "Dominated solutions",
+        note: "Every blue point is a fair compromise",
+      }
+    : {
+        title: "Pareto-Grenze",
+        subtitle: "Diversität vs. ähnliche Leistung der Gruppen (MILP)",
+        x: "Ähnliche Leistung zwischen Gruppen →",
+        y: "Diversität →",
+        frontier: "Pareto-Grenze",
+        dominated: "Dominierte Lösungen",
+        note: "Jeder blaue Punkt ist ein fairer Kompromiss",
+      };
+
+  const pts = frontier.map(([x, y]) => [toX(x), toY(y)] as [number, number]);
+  const curve = smoothPath(pts, 0.6);
+  const area = `${curve} L${toX(frontier[frontier.length - 1][0]).toFixed(1)} ${P.bottom} L${P.left} ${P.bottom} L${P.left} ${pts[0][1].toFixed(1)} Z`;
 
   return (
-    <svg
-      viewBox="0 0 800 400"
-      className="w-full h-full"
-      preserveAspectRatio="xMidYMid slice"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      {/* White background */}
-      <rect width="800" height="400" fill="white" />
-
-      {/* Chart plot area */}
-      <rect x="75" y="25" width="655" height="218" fill="#f9fafb" />
-
-      {/* Grid — horizontal */}
-      {[50, 82, 114, 146, 178, 210].map((y) => (
-        <line key={y} x1="75" y1={y} x2="730" y2={y} stroke="#e5e7eb" strokeWidth="1" />
+    <ChartShell title={t.title} subtitle={t.subtitle} label={t.title}>
+      {/* grid */}
+      {[0.25, 0.5, 0.75, 1].map((v) => (
+        <line key={v} x1={P.left} x2={RIGHT} y1={toY(v)} y2={toY(v)} stroke={C.grid} strokeDasharray="4 5" />
       ))}
-      {/* Grid — vertical */}
-      {[75, 206, 337, 468, 599, 730].map((x) => (
-        <line key={x} x1={x} y1="25" x2={x} y2="243" stroke="#e5e7eb" strokeWidth="1" />
-      ))}
+      <line x1={P.left} x2={RIGHT} y1={P.bottom} y2={P.bottom} stroke={C.faint} />
+      <line x1={P.left} x2={P.left} y1={P.top} y2={P.bottom} stroke={C.faint} />
+      <AxisText x={(P.left + RIGHT) / 2} y={P.bottom + 32}>
+        {t.x}
+      </AxisText>
+      <AxisText x={P.left - 22} y={(P.top + P.bottom) / 2} rotate>
+        {t.y}
+      </AxisText>
 
-      {/* Axes */}
-      <line x1="75" y1="25" x2="75" y2="243" stroke="#9ca3af" strokeWidth="1.5" />
-      <line x1="75" y1="243" x2="730" y2="243" stroke="#9ca3af" strokeWidth="1.5" />
+      {/* feasible region below the frontier */}
+      <path d={area} fill={C.accentWash} fillOpacity={0.7} />
 
-      {/* Axis arrows */}
-      <polygon points="730,243 720,239 720,247" fill="#9ca3af" />
-      <polygon points="75,25 71,35 79,35" fill="#9ca3af" />
-
-      {/* Dominated scatter points — gray */}
       {dominated.map(([x, y], i) => (
-        <circle
-          key={i} cx={x} cy={y} r="4.5"
-          fill="#d1d5db" stroke="#9ca3af" strokeWidth="0.8"
-        />
+        <circle key={i} cx={toX(x)} cy={toY(y)} r={4.5} fill={C.faint} fillOpacity={0.75} />
       ))}
 
-      {/* Pareto frontier line */}
-      <polyline
-        points={ptStr}
-        fill="none" stroke="#1f77b4" strokeWidth="2.2"
-        strokeLinejoin="round"
-      />
-
-      {/* Pareto-optimal points — filled blue */}
-      {paretoPoints.map(([x, y], i) => (
-        <circle key={i} cx={x} cy={y} r="5.5" fill="#1f77b4" stroke="white" strokeWidth="1.5" />
+      <path d={curve} fill="none" stroke={C.accent} strokeWidth={3} strokeLinecap="round" />
+      {pts.map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r={6.5} fill={C.accent} stroke="#fff" strokeWidth={2} />
       ))}
 
-      {/* Frontier label */}
-      <text x="312" y="86" fill="#1f77b4" fontSize="11.5" fontFamily="Arial, sans-serif" fontWeight="600">
-        ← Pareto-Grenze
+      {/* direct labels */}
+      <text x={toX(0.3)} y={toY(0.74)} fill={C.accent} fontSize={14} fontWeight={650} fontFamily={C.font}>
+        {t.frontier}
+      </text>
+      <text x={toX(0.3)} y={toY(0.74) + 18} fill={C.muted} fontSize={12} fontFamily={C.font}>
+        {t.note}
       </text>
 
-      {/* Axis labels */}
-      <text x="402" y="264" fill="#6b7280" fontSize="12" fontFamily="Arial, sans-serif" textAnchor="middle">
-        Leistungsähnlichkeit →
-      </text>
-      <text x="30" y="134" fill="#6b7280" fontSize="12" fontFamily="Arial, sans-serif"
-        textAnchor="middle" transform="rotate(-90 30 134)">
-        Diversität →
-      </text>
-
-      {/* Title */}
-      <text x="402" y="14" fill="#111827" fontSize="13" fontFamily="Arial, sans-serif"
-        textAnchor="middle" fontWeight="600">
-        Pareto-Frontier — Diversität vs. Leistungsähnlichkeit (MILP)
-      </text>
-
-      {/* Legend */}
-      <rect x="510" y="28" width="210" height="52" fill="white" stroke="#e5e7eb" strokeWidth="1" rx="3" />
-      <circle cx="524" cy="45" r="4.5" fill="#d1d5db" stroke="#9ca3af" strokeWidth="0.8" />
-      <text x="534" y="49" fill="#374151" fontSize="11" fontFamily="Arial, sans-serif">Dominierte Lösungen</text>
-      <circle cx="524" cy="65" r="5" fill="#1f77b4" stroke="white" strokeWidth="1.5" />
-      <text x="534" y="69" fill="#374151" fontSize="11" fontFamily="Arial, sans-serif">Pareto-optimale Lösungen</text>
-    </svg>
+      {/* legend */}
+      <g transform={`translate(${RIGHT - 170} ${P.top + 6})`}>
+        <circle cx={6} cy={0} r={6} fill={C.accent} stroke="#fff" strokeWidth={2} />
+        <text x={18} y={4.5} fill={C.ink} fontSize={12.5} fontFamily={C.font}>
+          {t.frontier}
+        </text>
+        <circle cx={6} cy={22} r={4.5} fill={C.faint} />
+        <text x={18} y={26.5} fill={C.ink} fontSize={12.5} fontFamily={C.font}>
+          {t.dominated}
+        </text>
+      </g>
+    </ChartShell>
   );
 };
 
