@@ -1,11 +1,9 @@
 const Footer = () => {
   return (
-    <footer className="bg-primary border-t border-primary-foreground/10">
-      <div className="mx-auto max-w-5xl px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-2">
-        <p className="text-primary-foreground/40 text-sm">
-          © {new Date().getFullYear()} Benjamin Oehrli.
-        </p>
-        <p className="text-primary-foreground/40 text-sm">Bern</p>
+    <footer className="bg-foreground text-background/50">
+      <div className="mx-auto flex max-w-[1200px] flex-col items-center justify-between gap-2 border-t border-background/10 px-5 py-6 text-sm sm:flex-row md:px-8">
+        <p>© {new Date().getFullYear()} Benjamin Oehrli</p>
+        <p>Bern</p>
       </div>
     </footer>
   );

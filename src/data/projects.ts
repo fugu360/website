@@ -35,6 +35,7 @@ export const projects: Project[] = [
       de: "Beide Matheuristiken übertreffen das exakte MILP-Modell auf grossen Instanzen deutlich. Die Multi-Strategy-Matheuristik erreicht auf allen zwölf Benchmark-Instanzen eine Lösung innerhalb von 20% des finalen MILP-Zielwerts in durchschnittlich rund einer Minute und unter vier Minuten im schlechtesten Fall.",
       en: "Both matheuristics substantially outperform the exact MILP model on large instances. The Multi-Strategy Matheuristic reaches a solution within 20% of the final MILP objective value in an average of about one minute and under four minutes in the worst case across all twelve benchmark instances.",
     },
+    grade: "5.5",
     cardTech: ["Python"],
     skills: [
       "Mathematische Optimierung (MILP)",

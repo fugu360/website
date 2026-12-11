@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route, useLocation, useNavigationType } from "re
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import ProjectDetail from "./pages/ProjectDetail";
+import SbbPage from "./pages/SbbPage";
 import { LanguageProvider } from "@/lib/i18n";
 import GoToTopButton from "@/components/GoToTopButton";
 
@@ -116,6 +117,8 @@ const App = () => (
             <Route path="/en" element={<Index />} />
             <Route path="/projects/:slug" element={<ProjectDetail />} />
             <Route path="/en/projects/:slug" element={<ProjectDetail />} />
+            <Route path="/sbb" element={<SbbPage />} />
+            <Route path="/sbb/fr" element={<SbbPage />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

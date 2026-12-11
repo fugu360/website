@@ -1,8 +1,11 @@
 import { useState, useEffect } from "react";
 import { ArrowUp } from "lucide-react";
+import { useLocation } from "react-router-dom";
 
 const GoToTopButton = () => {
   const [isVisible, setIsVisible] = useState(false);
+  const { pathname } = useLocation();
+  const isSbb = pathname.startsWith("/sbb");
 
   const toggleVisibility = () => {
     setIsVisible(window.scrollY > 300);
@@ -27,7 +30,11 @@ const GoToTopButton = () => {
   return (
     <button
       onClick={scrollToTop}
-      className="fixed bottom-8 right-8 z-40 p-3 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white shadow-lg transition-all duration-300 hover:scale-110"
+      className={`fixed bottom-8 right-8 z-40 p-3 rounded-full text-white shadow-lg transition-all duration-300 hover:scale-110 ${
+        isSbb
+          ? "bg-[#EB0000] hover:bg-[#C60018]"
+          : "bg-foreground ring-1 ring-white/25 hover:bg-accent"
+      }`}
       aria-label="Scroll to top"
     >
       <ArrowUp size={20} strokeWidth={2} />

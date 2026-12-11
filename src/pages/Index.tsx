@@ -1,13 +1,12 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import Navbar from "@/components/Navbar";
-import HeroSection from "@/components/HeroSection";
-import AboutSection from "@/components/AboutSection";
-import ExperienceSection from "@/components/ExperienceSection";
-import ProjectsSection from "@/components/ProjectsSection";
-import EducationSection from "@/components/EducationSection";
-import SkillsSection from "@/components/SkillsSection";
-import ContactSection from "@/components/ContactSection";
+import HomeHero from "@/components/home/HomeHero";
+import NowBento from "@/components/home/NowBento";
+import WorkIndex from "@/components/home/WorkIndex";
+import PathTimeline from "@/components/home/PathTimeline";
+import Offside from "@/components/home/Offside";
+import ContactClose from "@/components/home/ContactClose";
 import Footer from "@/components/Footer";
 import { baseKeywords, setSeo } from "@/lib/seo";
 
@@ -18,7 +17,7 @@ const Index = () => {
     setSeo({
       title: "Benjamin Oehrli - Portfolio",
       description:
-        "Portfolio von Benjamin Oehrli, Masterstudent Financial Management. Projekte in Finance, Operations Research und Python.",
+        "Portfolio von Benjamin Oehrli: MSc Financial Management (Uni Bern), Controlling und IT-Projektleitung bei igs Bern. Projekte in Finance, Operations Research und Python.",
       keywords: baseKeywords,
       canonical: "https://www.benjamin-oehrli.ch/",
       ogUrl: "https://www.benjamin-oehrli.ch/",
@@ -67,13 +66,12 @@ const Index = () => {
     <div id="top" className="min-h-screen bg-background">
       <Navbar />
       <main>
-        <HeroSection />
-        <AboutSection />
-        <ExperienceSection />
-        <ProjectsSection />
-        <EducationSection />
-        <SkillsSection />
-        <ContactSection />
+        <HomeHero />
+        <NowBento />
+        <WorkIndex />
+        <PathTimeline />
+        <Offside />
+        <ContactClose />
       </main>
       <Footer />
     </div>
