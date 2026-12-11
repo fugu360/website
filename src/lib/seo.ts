@@ -6,7 +6,8 @@ type SeoOptions = {
   ogTitle?: string;
   ogDescription?: string;
   ogUrl?: string;
-  lang?: "de" | "en";
+  lang?: "de" | "en" | "fr";
+  robots?: string;
 };
 
 const ensureMeta = (attr: "name" | "property", key: string, value: string) => {
@@ -43,11 +44,13 @@ export const setSeo = ({
   ogDescription,
   ogUrl,
   lang,
+  robots = "index,follow",
 }: SeoOptions) => {
   if (lang) {
     document.documentElement.lang = lang;
   }
   document.title = title;
+  ensureMeta("name", "robots", robots);
 
   if (description) {
     ensureMeta("name", "description", description);

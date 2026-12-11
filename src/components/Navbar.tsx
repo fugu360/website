@@ -1,132 +1,114 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { Link, useLocation } from "react-router-dom";
 import { useLanguage } from "@/lib/i18n";
-
-const navItems = {
-  de: [
-    { label: "Über mich", href: "#about" },
-    { label: "Berufserfahrung", href: "#experience" },
-    { label: "Projekte", href: "#projects" },
-    { label: "Ausbildung", href: "#education" },
-    { label: "Kompetenzen", href: "#skills" },
-    { label: "Kontakt", href: "#contact" },
-  ],
-  en: [
-    { label: "About", href: "#about" },
-    { label: "Experience", href: "#experience" },
-    { label: "Projects", href: "#projects" },
-    { label: "Education", href: "#education" },
-    { label: "Skills", href: "#skills" },
-    { label: "Contact", href: "#contact" },
-  ],
-};
+import { homeContent } from "@/data/homeContent";
 
 const Navbar = () => {
-  const [scrolled, setScrolled] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
   const { lang, isEnglish } = useLanguage();
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [active, setActive] = useState<string | null>(null);
+
   const isHome = location.pathname === "/" || location.pathname === "/en";
   const homePath = isEnglish ? "/en" : "/";
-  const getNavHref = (href: string) => (isHome ? href : `${homePath}${href}`);
-  const navLinks = navItems[lang];
-  const switchLabel = isEnglish ? "DE" : "EN";
+  const navLinks = homeContent[lang].nav;
+  const getHref = (href: string) => (isHome ? href : `${homePath}${href}`);
+
   const pathWithoutLang = isEnglish ? location.pathname.replace(/^\/en/, "") : location.pathname;
   const dePath = pathWithoutLang === "" ? "/" : pathWithoutLang;
   const enPath = isEnglish ? location.pathname : `/en${location.pathname === "/" ? "" : location.pathname}`;
-  const switchPath = isEnglish ? dePath : enPath;
-  const switchTo = `${switchPath}${location.hash}`;
+  const switchTo = `${isEnglish ? dePath : enPath}${location.hash}`;
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", onScroll);
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Highlight the section currently in view.
+  useEffect(() => {
+    if (!isHome) return;
+    const ids = navLinks.map((l) => l.href.slice(1));
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        });
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, [isHome, navLinks]);
+
   return (
-    <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? "bg-background/90 backdrop-blur-md shadow-sm border-b border-border"
-          : "bg-transparent"
-      }`}
-    >
-      <div className="mx-auto max-w-5xl px-6 flex items-center justify-between h-16">
-        <Link to="/" className="font-display text-xl font-bold text-foreground">
-          Portfolio<span className="text-accent">.</span>
+    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 md:px-6 md:pt-4">
+      <nav
+        className={`mx-auto flex h-14 max-w-[1200px] items-center justify-between rounded-full px-3 pl-5 transition-all duration-300 ${
+          scrolled || mobileOpen ? "border border-border bg-background/80 shadow-[0_10px_40px_-20px_hsl(var(--foreground)/0.3)] backdrop-blur-xl" : "border border-transparent"
+        }`}
+      >
+        <Link to={homePath} className="flex items-center gap-2 font-display text-lg" aria-label="Benjamin Oehrli">
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-foreground text-[13px] font-semibold not-italic text-background">BO</span>
+          <span className="hidden sm:inline">Benjamin Oehrli</span>
         </Link>
 
-        {/* Desktop */}
-        <ul className="hidden md:flex items-center gap-8">
-          {navLinks.map((item) => (
-            <li key={item.href}>
-              <a
-                href={getNavHref(item.href)}
-                className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-              >
-                {item.label}
-              </a>
-            </li>
-          ))}
-          <li className="ml-6">
-            <Link
-              to={switchTo}
-              className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-              aria-label={isEnglish ? "Switch to German" : "Switch to English"}
-            >
-              {switchLabel}
-            </Link>
-          </li>
+        <ul className="hidden items-center gap-1 md:flex">
+          {navLinks.map((item) => {
+            const isActive = isHome && active === item.href.slice(1);
+            return (
+              <li key={item.href}>
+                <a href={getHref(item.href)} className={`relative rounded-full px-3.5 py-2 text-sm font-medium transition-colors ${isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+                  {isActive && <motion.span layoutId="nav-active" className="absolute inset-0 rounded-full bg-secondary" transition={{ type: "spring", stiffness: 380, damping: 32 }} />}
+                  <span className="relative">{item.label}</span>
+                </a>
+              </li>
+            );
+          })}
         </ul>
 
-        {/* Mobile toggle */}
-        <button
-          onClick={() => setMobileOpen(!mobileOpen)}
-          className="md:hidden p-2 text-foreground"
-          aria-label={lang === "en" ? "Menu" : "Menü"}
-        >
-          {mobileOpen ? <X size={22} /> : <Menu size={22} />}
-        </button>
-      </div>
+        <div className="flex items-center gap-1">
+          <Link
+            to={switchTo}
+            className="rounded-full px-3 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
+            aria-label={isEnglish ? "Auf Deutsch wechseln" : "Switch to English"}
+          >
+            {isEnglish ? "DE" : "EN"}
+          </Link>
+          <button onClick={() => setMobileOpen((o) => !o)} className="rounded-full p-2 text-foreground md:hidden" aria-label={lang === "en" ? "Menu" : "Menü"} aria-expanded={mobileOpen}>
+            {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
+        </div>
+      </nav>
 
-      {/* Mobile menu */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-background border-b border-border overflow-hidden"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            className="mx-auto mt-2 max-w-[1200px] rounded-3xl border border-border bg-background/95 p-3 shadow-lg backdrop-blur-xl md:hidden"
           >
-            <ul className="flex flex-col px-6 py-4 gap-4">
+            <ul className="flex flex-col">
               {navLinks.map((item) => (
                 <li key={item.href}>
-                  <a
-                    href={getNavHref(item.href)}
-                    onClick={() => setMobileOpen(false)}
-                    className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-                  >
+                  <a href={getHref(item.href)} onClick={() => setMobileOpen(false)} className="block rounded-2xl px-4 py-3 font-display text-xl transition-colors hover:bg-secondary">
                     {item.label}
                   </a>
                 </li>
               ))}
-              <li className="ml-auto">
-                <Link
-                  to={switchTo}
-                  onClick={() => setMobileOpen(false)}
-                  className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-                  aria-label={isEnglish ? "Switch to German" : "Switch to English"}
-                >
-                  {switchLabel}
-                </Link>
-              </li>
             </ul>
           </motion.div>
         )}
       </AnimatePresence>
-    </nav>
+    </header>
   );
 };
 

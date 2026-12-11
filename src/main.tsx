@@ -1,5 +1,7 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/fraunces";
 import "./index.css";
 import "katex/dist/katex.min.css";
 

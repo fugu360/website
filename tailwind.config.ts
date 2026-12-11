@@ -14,6 +14,10 @@ export default {
       },
     },
     extend: {
+      fontFamily: {
+        sans: ["'Inter Variable'", "ui-sans-serif", "system-ui", "sans-serif"],
+        display: ["'Fraunces Variable'", "ui-serif", "Georgia", "serif"],
+      },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",

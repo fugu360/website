@@ -4,38 +4,38 @@
 
 @layer base {
   :root {
-    --background: 210 20% 98%;
-    --foreground: 222 47% 11%;
+    --background: 40 33% 97%;
+    --foreground: 228 18% 11%;
 
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 228 18% 11%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
+    --popover-foreground: 228 18% 11%;
 
-    --primary: 222 47% 11%;
+    --primary: 228 18% 11%;
     --primary-foreground: 210 40% 98%;
 
-    --secondary: 210 20% 95%;
-    --secondary-foreground: 222 47% 11%;
+    --secondary: 38 28% 93%;
+    --secondary-foreground: 228 18% 11%;
 
-    --muted: 210 20% 95%;
-    --muted-foreground: 215 16% 47%;
+    --muted: 38 28% 93%;
+    --muted-foreground: 228 8% 40%;
 
-    --accent: 196 78% 46%;
-    --accent-foreground: 222 47% 11%;
+    --accent: 243 75% 59%;
+    --accent-foreground: 0 0% 100%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 196 78% 46%;
+    --border: 36 18% 87%;
+    --input: 36 18% 87%;
+    --ring: 243 75% 59%;
 
     --radius: 0.75rem;
 
     --hero-gradient: linear-gradient(135deg, hsl(222 47% 11%) 0%, hsl(215 28% 17%) 50%, hsl(222 47% 11%) 100%);
-    --gold-glow: 0 0 40px hsl(196 78% 46% / 0.15);
+    --gold-glow: 0 0 40px hsl(243 75% 59% / 0.15);
 
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
@@ -60,13 +60,13 @@
     --secondary-foreground: 210 40% 98%;
     --muted: 217 33% 17%;
     --muted-foreground: 215 20% 65%;
-    --accent: 196 78% 46%;
-    --accent-foreground: 222 47% 11%;
+    --accent: 243 75% 66%;
+    --accent-foreground: 0 0% 100%;
     --destructive: 0 63% 31%;
     --destructive-foreground: 210 40% 98%;
     --border: 217 33% 17%;
     --input: 217 33% 17%;
-    --ring: 196 78% 46%;
+    --ring: 243 75% 66%;
     --sidebar-background: 240 5.9% 10%;
     --sidebar-foreground: 240 4.8% 95.9%;
     --sidebar-primary: 224.3 76.3% 48%;
@@ -107,5 +107,17 @@
 
   .gold-underline {
     @apply inline-block;
+  }
+}
+
+/* Home: subtle paper grain and dotted grid used by the hero optimizer */
+.bg-dot-grid {
+  background-image: radial-gradient(hsl(var(--foreground) / 0.12) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+/* /sbb page: moving dashes on the hero rail line */
+@keyframes sbb-dash {
+  to {
+    stroke-dashoffset: -40;
   }
 }
