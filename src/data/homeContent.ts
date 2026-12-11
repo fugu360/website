@@ -4,7 +4,7 @@ export const contactEmail = "oehrli.benjamin@gmail.com";
 export const linkedinUrl = "https://www.linkedin.com/in/benjamin-oehrli/";
 export const githubUrl = "https://github.com/fugu360";
 
-export const portraitSrc = "/assets/about me/WhatsApp Image 2026-02-10 at 19.20.22.jpeg";
+export const portraitSrc = "/assets/about me/portrait-benjamin.jpg";
 
 export type PathKind = "work" | "edu";
 
