@@ -39,6 +39,7 @@ type HomeContent = {
     shuffle: string;
     reset: string;
     addPoint: string;
+    stop: string;
     dragMe: string;
     label: string;
   };
@@ -115,16 +116,17 @@ export const homeContent: Record<Language, HomeContent> = {
       ctaContact: "Kontakt",
     },
     optimizer: {
-      hint: "Zieh einen Punkt an eine neue Stelle oder klick ins leere Feld für einen neuen Stopp. Die Route passt sich live an.",
+      hint: "Eine Rundreise ab Bern. Zieh eine Stadt an einen neuen Ort oder klick ins leere Feld für einen weiteren Stopp. Die Route passt sich live an.",
       stops: "Stopps",
       naive: "Ohne Plan",
       optimized: "Optimiert",
       saved: "kürzer",
-      shuffle: "Neu mischen",
+      shuffle: "Andere Städte",
       reset: "Zurücksetzen",
       addPoint: "Stopp hinzufügen",
+      stop: "Stopp",
       dragMe: "Zieh mich",
-      label: "Interaktive Routenoptimierung",
+      label: "Rundreise Schweiz · live optimiert",
     },
     now: {
       eyebrow: "Profil",
@@ -272,16 +274,17 @@ export const homeContent: Record<Language, HomeContent> = {
       ctaContact: "Contact",
     },
     optimizer: {
-      hint: "Drag a point somewhere new or click an empty spot to add a stop. The route adapts live.",
+      hint: "A round trip from Bern. Drag a town somewhere new or click an empty spot to add another stop. The route adapts live.",
       stops: "Stops",
       naive: "No plan",
       optimized: "Optimised",
       saved: "shorter",
-      shuffle: "Shuffle",
+      shuffle: "Other towns",
       reset: "Reset",
       addPoint: "Add stop",
+      stop: "Stop",
       dragMe: "Drag me",
-      label: "Interactive route optimisation",
+      label: "Swiss round trip · optimised live",
     },
     now: {
       eyebrow: "Profile",

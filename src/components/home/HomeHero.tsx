@@ -24,7 +24,7 @@ const HomeHero = () => {
         style={{ background: "radial-gradient(circle, hsl(var(--accent) / 0.18), transparent 65%)" }}
       />
       <Container className="relative grid items-center gap-14 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
-        <div>
+        <div className="min-w-0">
           <motion.p {...rise(0)} className="inline-flex items-center gap-2 rounded-full border border-border bg-card/70 px-3.5 py-1.5 text-xs font-medium text-foreground backdrop-blur">
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" />
@@ -68,6 +68,7 @@ const HomeHero = () => {
           initial={{ opacity: 0, y: 30, rotate: 1.5 }}
           animate={{ opacity: 1, y: 0, rotate: 0 }}
           transition={{ duration: 0.9, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          className="min-w-0"
         >
           <RouteOptimizer labels={t.optimizer} lang={lang} />
         </motion.div>
