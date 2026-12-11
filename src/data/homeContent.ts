@@ -39,6 +39,7 @@ type HomeContent = {
     shuffle: string;
     reset: string;
     addPoint: string;
+    dragMe: string;
     label: string;
   };
   now: {
@@ -114,7 +115,7 @@ export const homeContent: Record<Language, HomeContent> = {
       ctaContact: "Kontakt",
     },
     optimizer: {
-      hint: "Probier es aus: Klick ins Feld für neue Stopps oder zieh sie herum. Die Route optimiert sich live.",
+      hint: "Zieh einen Punkt an eine neue Stelle oder klick ins leere Feld für einen neuen Stopp. Die Route passt sich live an.",
       stops: "Stopps",
       naive: "Ohne Plan",
       optimized: "Optimiert",
@@ -122,6 +123,7 @@ export const homeContent: Record<Language, HomeContent> = {
       shuffle: "Neu mischen",
       reset: "Zurücksetzen",
       addPoint: "Stopp hinzufügen",
+      dragMe: "Zieh mich",
       label: "Interaktive Routenoptimierung",
     },
     now: {
@@ -270,7 +272,7 @@ export const homeContent: Record<Language, HomeContent> = {
       ctaContact: "Contact",
     },
     optimizer: {
-      hint: "Try it: click the field to add stops or drag them around. The route re-optimises live.",
+      hint: "Drag a point somewhere new or click an empty spot to add a stop. The route adapts live.",
       stops: "Stops",
       naive: "No plan",
       optimized: "Optimised",
@@ -278,6 +280,7 @@ export const homeContent: Record<Language, HomeContent> = {
       shuffle: "Shuffle",
       reset: "Reset",
       addPoint: "Add stop",
+      dragMe: "Drag me",
       label: "Interactive route optimisation",
     },
     now: {

@@ -1,5 +1,5 @@
-import { useCallback, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { animate, AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Plus, RotateCcw, Shuffle } from "lucide-react";
 
 type Pt = { x: number; y: number };
@@ -8,6 +8,7 @@ const W = 400;
 const H = 300;
 const PAD = 18;
 const MAX_POINTS = 28;
+const DEMO = 4; // point that shows off dragging until the visitor interacts
 
 const START: Pt[] = [
   { x: 62, y: 70 },
@@ -92,6 +93,7 @@ type Labels = {
   shuffle: string;
   reset: string;
   addPoint: string;
+  dragMe: string;
   label: string;
 };
 
@@ -102,6 +104,35 @@ const RouteOptimizer = ({ labels, lang }: { labels: Labels; lang: "de" | "en" })
   const [dragging, setDragging] = useState<number | null>(null);
   const [version, setVersion] = useState(0);
   const [lastAdded, setLastAdded] = useState<number | null>(null);
+  const [hovered, setHovered] = useState<number | null>(null);
+  const [touched, setTouched] = useState(false);
+  const demoRef = useRef<ReturnType<typeof animate> | null>(null);
+
+  // Once, shortly after load: move the demo point back and forth so the route visibly reacts.
+  useEffect(() => {
+    if (reduce || touched) return;
+    const timer = window.setTimeout(() => {
+      const base = START[DEMO];
+      demoRef.current = animate(0, 1, {
+        duration: 2.4,
+        ease: "easeInOut",
+        onUpdate: (t) => {
+          const k = Math.sin(t * Math.PI);
+          setPoints((prev) => prev.map((pt, i) => (i === DEMO ? { x: base.x + 70 * k, y: base.y - 55 * k } : pt)));
+        },
+      });
+    }, 1600);
+    return () => {
+      window.clearTimeout(timer);
+      demoRef.current?.stop();
+    };
+  }, [reduce, touched]);
+
+  const markTouched = () => {
+    if (touched) return;
+    demoRef.current?.stop();
+    setTouched(true);
+  };
 
   const order = useMemo(() => solve(points), [points]);
   const naive = useMemo(() => tourLength(points, points.map((_, i) => i)), [points]);
@@ -122,6 +153,7 @@ const RouteOptimizer = ({ labels, lang }: { labels: Labels; lang: "de" | "en" })
   }, []);
 
   const addPoint = (p: Pt) => {
+    markTouched();
     if (points.length >= MAX_POINTS) return;
     setLastAdded(points.length);
     setPoints([...points, p]);
@@ -137,6 +169,7 @@ const RouteOptimizer = ({ labels, lang }: { labels: Labels; lang: "de" | "en" })
   const onPointDown = (i: number) => (e: ReactPointerEvent<SVGCircleElement>) => {
     e.stopPropagation();
     (e.target as Element).setPointerCapture?.(e.pointerId);
+    markTouched();
     setDragging(i);
   };
 
@@ -165,7 +198,7 @@ const RouteOptimizer = ({ labels, lang }: { labels: Labels; lang: "de" | "en" })
         <svg
           ref={svgRef}
           viewBox={`0 0 ${W} ${H}`}
-          className={`block h-auto w-full touch-none select-none ${dragging !== null ? "cursor-grabbing" : "cursor-crosshair"}`}
+          className={`block h-auto w-full touch-none select-none ${dragging !== null ? "cursor-grabbing" : "cursor-copy"}`}
           onPointerDown={onBackgroundDown}
           onPointerMove={onMove}
           onPointerUp={endDrag}
@@ -199,31 +232,95 @@ const RouteOptimizer = ({ labels, lang }: { labels: Labels; lang: "de" | "en" })
               <animateMotion dur={`${Math.max(6, points.length * 0.7)}s`} repeatCount="indefinite" path={d} />
             </circle>
           )}
-          {points.map((p, i) => (
-            <g key={i}>
-              {i === lastAdded && !reduce && (
-                <motion.circle
-                  key={`pulse-${version}`}
+          {points.map((p, i) => {
+            const active = dragging === i || (dragging === null && hovered === i);
+            const isStart = i === 0;
+            return (
+              <g key={i}>
+                {i === lastAdded && !reduce && (
+                  <motion.circle
+                    key={`pulse-${version}`}
+                    cx={p.x}
+                    cy={p.y}
+                    fill="hsl(var(--accent) / 0.25)"
+                    initial={{ r: 4, opacity: 1 }}
+                    animate={{ r: 18, opacity: 0 }}
+                    transition={{ duration: 0.8 }}
+                  />
+                )}
+                {/* halo while hovering or dragging */}
+                <circle
                   cx={p.x}
                   cy={p.y}
-                  fill="hsl(var(--accent) / 0.25)"
-                  initial={{ r: 4, opacity: 1 }}
-                  animate={{ r: 18, opacity: 0 }}
-                  transition={{ duration: 0.8 }}
+                  r={dragging === i ? 17 : 13}
+                  fill="hsl(var(--accent) / 0.14)"
+                  stroke="hsl(var(--accent) / 0.35)"
+                  strokeDasharray={dragging === i ? "none" : "2 3"}
+                  opacity={active ? 1 : 0}
+                  style={{ transition: "opacity 150ms, r 150ms" }}
+                  pointerEvents="none"
                 />
-              )}
-              <circle cx={p.x} cy={p.y} r={14} fill="transparent" className="cursor-grab" onPointerDown={onPointDown(i)} />
-              <circle
-                cx={p.x}
-                cy={p.y}
-                r={i === 0 ? 7 : dragging === i ? 7 : 5}
-                fill={i === 0 ? "hsl(var(--foreground))" : "hsl(var(--card))"}
-                stroke={i === 0 ? "hsl(var(--foreground))" : "hsl(var(--accent))"}
-                strokeWidth={2.2}
+                <circle
+                  cx={p.x}
+                  cy={p.y}
+                  r={16}
+                  fill="transparent"
+                  className={dragging === i ? "cursor-grabbing" : "cursor-grab"}
+                  onPointerDown={onPointDown(i)}
+                  onPointerEnter={() => setHovered(i)}
+                  onPointerLeave={() => setHovered((h) => (h === i ? null : h))}
+                />
+                <circle
+                  cx={p.x}
+                  cy={p.y}
+                  r={active ? 8 : isStart ? 7 : 5}
+                  fill={dragging === i ? "hsl(var(--accent))" : isStart ? "hsl(var(--foreground))" : "hsl(var(--card))"}
+                  stroke={isStart && dragging !== i ? "hsl(var(--foreground))" : "hsl(var(--accent))"}
+                  strokeWidth={2.2}
+                  style={{ transition: "r 150ms" }}
+                  pointerEvents="none"
+                />
+              </g>
+            );
+          })}
+
+          {/* "drag me" hint on one point until the visitor interacts */}
+          <AnimatePresence>
+            {!touched && points[DEMO] && (
+              <motion.g
+                key="hint"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.3 }}
                 pointerEvents="none"
-              />
-            </g>
-          ))}
+              >
+                {!reduce && (
+                  <motion.circle
+                    cx={points[DEMO].x}
+                    cy={points[DEMO].y}
+                    fill="none"
+                    stroke="hsl(var(--accent))"
+                    strokeWidth={1.5}
+                    initial={{ r: 7, opacity: 0.9 }}
+                    animate={{ r: 22, opacity: 0 }}
+                    transition={{ duration: 1.4, repeat: Infinity, ease: "easeOut" }}
+                  />
+                )}
+                <g transform={`translate(${points[DEMO].x} ${points[DEMO].y - 30})`}>
+                  <rect x={-44} y={-12} width={88} height={22} rx={11} fill="hsl(var(--foreground))" />
+                  <path d="M-6 9 L0 15 L6 9 Z" fill="hsl(var(--foreground))" />
+                  {/* four-way move arrows */}
+                  <g transform="translate(-31 -1)" stroke="hsl(var(--background))" strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round" fill="none">
+                    <path d="M0 -5 V5 M-5 0 H5 M-2 -3 L0 -5 L2 -3 M-2 3 L0 5 L2 3 M-3 -2 L-5 0 L-3 2 M3 -2 L5 0 L3 2" />
+                  </g>
+                  <text x={7} y={3.5} textAnchor="middle" fontSize={10.5} fontWeight={600} fill="hsl(var(--background))" fontFamily="Inter Variable, sans-serif">
+                    {labels.dragMe}
+                  </text>
+                </g>
+              </motion.g>
+            )}
+          </AnimatePresence>
         </svg>
       </div>
 
