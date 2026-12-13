@@ -11,6 +11,10 @@ export default defineConfig(() => ({
     hmr: {
       overlay: false,
     },
+    // Forward chat requests to the local chat server (npm run chat).
+    proxy: {
+      "/api": "http://127.0.0.1:3001",
+    },
   },
   plugins: [react()].filter(Boolean),
   resolve: {

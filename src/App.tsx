@@ -10,6 +10,7 @@ import ProjectDetail from "./pages/ProjectDetail";
 import SbbPage from "./pages/SbbPage";
 import { LanguageProvider } from "@/lib/i18n";
 import GoToTopButton from "@/components/GoToTopButton";
+import ChatWidget from "@/components/ChatWidget";
 
 const queryClient = new QueryClient();
 const RETURN_TO_PROJECTS_KEY = "return-to-projects";
@@ -112,6 +113,7 @@ const App = () => (
         <LanguageProvider>
           <ScrollToTop />
           <GoToTopButton />
+          <ChatWidget />
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/en" element={<Index />} />
