@@ -38,9 +38,9 @@ export type SbbContent = {
 export const sbbEmail = "oehrli.benjamin@gmail.com";
 export const sbbLinkedin = "https://www.linkedin.com/in/benjamin-oehrli/";
 
-// Portrait for the personal section. Put the file in public/assets/ and set the path here,
-// e.g. "/assets/about me/portrait.jpg". While empty, a monogram is shown instead.
-export const sbbPortraitSrc = "";
+// Portrait shown in the hero and the personal section. Path inside public/.
+// While empty, a monogram is shown instead.
+export const sbbPortraitSrc = "/assets/about me/portrait-benjamin.jpg";
 
 export const sbbContent: Record<SbbLang, SbbContent> = {
   de: {

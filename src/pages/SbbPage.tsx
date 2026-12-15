@@ -615,9 +615,23 @@ const SbbPage = () => {
         />
         <div className={`${container} relative grid items-center gap-12 py-16 md:py-24 lg:grid-cols-[1.1fr_1fr]`}>
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
-            <p className="mb-5 text-sm font-bold uppercase tracking-widest" style={{ color: RED }}>
-              {t.hero.kicker}
-            </p>
+            <div className="mb-5 flex items-center gap-4">
+              {/* On small screens the large portrait would fall below the fold, so the face shows here. */}
+              {sbbPortraitSrc && (
+                <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full border-[3px] lg:hidden" style={{ borderColor: RED }}>
+                  {/* The portrait at 1.7x, shifted so the face (31% / 23% of the photo) sits in the middle of the circle */}
+                  <img
+                    src={encodeURI(sbbPortraitSrc)}
+                    alt={t.personal.portraitAlt}
+                    className="absolute max-w-none"
+                    style={{ width: "170%", left: "-2%", top: "-8%" }}
+                  />
+                </div>
+              )}
+              <p className="text-sm font-bold uppercase tracking-widest" style={{ color: RED }}>
+                {t.hero.kicker}
+              </p>
+            </div>
             <h1 className="text-[3rem] font-light leading-[1.02] tracking-tight sm:text-[4.25rem] lg:text-[5rem]">
               {t.hero.titleStart}
               <br />
@@ -650,7 +664,24 @@ const SbbPage = () => {
             transition={{ duration: 0.7, delay: 0.2 }}
             className="flex justify-center lg:justify-end"
           >
-            <DepartureBoard t={t} />
+            {sbbPortraitSrc ? (
+              // Portrait with the departure board pinned over its lower edge, like a platform sign.
+              <div className="relative w-full max-w-[480px] lg:pb-28">
+                <div className="relative ml-auto hidden w-[74%] lg:block">
+                  <div className="absolute -inset-3 rotate-3 rounded-lg" style={{ backgroundColor: RED }} aria-hidden="true" />
+                  <img
+                    src={encodeURI(sbbPortraitSrc)}
+                    alt={t.personal.portraitAlt}
+                    className="relative aspect-[4/5] w-full rounded-lg object-cover object-top shadow-xl"
+                  />
+                </div>
+                <div className="lg:absolute lg:bottom-0 lg:left-0 lg:w-[86%]">
+                  <DepartureBoard t={t} />
+                </div>
+              </div>
+            ) : (
+              <DepartureBoard t={t} />
+            )}
           </motion.div>
         </div>
       </section>
