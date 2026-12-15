@@ -350,9 +350,10 @@ const RouteOptimizer = ({ labels, lang }: { labels: Labels; lang: "de" | "en" })
           <path
             d={points.map((p, i) => `${i ? "L" : "M"}${p.x} ${p.y}`).join(" ") + " Z"}
             fill="none"
-            stroke="hsl(var(--foreground) / 0.08)"
-            strokeWidth={1}
-            strokeDasharray="3 5"
+            stroke="hsl(var(--foreground) / 0.32)"
+            strokeWidth={1.5}
+            strokeDasharray="4 4"
+            strokeLinejoin="round"
           />
           {/* optimised route */}
           <motion.path
