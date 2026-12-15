@@ -338,7 +338,7 @@ u.d.N. \quad
     return (
       <div className="min-h-screen bg-background flex flex-col">
         <Navbar />
-        <main className="section-container flex-1">
+        <main id="main" className="section-container flex-1">
           <h1 className="section-title">{labels.notFoundTitle}</h1>
           <p className="section-subtitle">{labels.notFoundText}</p>
           <Link className="text-accent underline" to={isEnglish ? "/en" : "/"}>
@@ -353,7 +353,7 @@ u.d.N. \quad
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Navbar />
-      <main className="section-container flex-1">
+      <main id="main" className="section-container flex-1">
         <Link
           className="text-sm text-muted-foreground hover:text-foreground"
           to={{ pathname: isEnglish ? "/en" : "/", hash: "#projects" }}

@@ -25,3 +25,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Chat server bundle
+server-dist
+
+# Benjamin's questionnaire answers for the chatbot (personal; copied to the Pi by hand)
+server/profile-answers.json

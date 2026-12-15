@@ -1,12 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import Navbar from "@/components/Navbar";
-import HomeHero from "@/components/home/HomeHero";
-import NowBento from "@/components/home/NowBento";
-import WorkIndex from "@/components/home/WorkIndex";
-import PathTimeline from "@/components/home/PathTimeline";
-import Offside from "@/components/home/Offside";
-import ContactClose from "@/components/home/ContactClose";
+import RouteHome from "@/components/home/RouteHome";
 import Footer from "@/components/Footer";
 import { baseKeywords, setSeo } from "@/lib/seo";
 
@@ -65,14 +60,7 @@ const Index = () => {
   return (
     <div id="top" className="min-h-screen bg-background">
       <Navbar />
-      <main>
-        <HomeHero />
-        <NowBento />
-        <WorkIndex />
-        <PathTimeline />
-        <Offside />
-        <ContactClose />
-      </main>
+      <RouteHome />
       <Footer />
     </div>
   );

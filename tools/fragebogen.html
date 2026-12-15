@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Fragebogen für den Chatbot</title>
+<style>
+  :root {
+    --bg: #f1f4f0; --ink: #13261f; --muted: #4e5d57; --line: #d5dcd7; --card: #fff;
+    --accent: #c9400f; --route: #ff5b2e; --soft: #fde8e0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { position: sticky; top: 0; z-index: 5; background: rgba(241,244,240,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .bar { max-width: 880px; margin: 0 auto; padding: 14px 20px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  .bar h1 { font-size: 18px; margin: 0; flex: 1; min-width: 200px; }
+  .progress { flex-basis: 100%; height: 6px; background: var(--line); border-radius: 99px; overflow: hidden; }
+  .progress i { display: block; height: 100%; width: 0; background: var(--route); transition: width .3s; }
+  button, .btn { font: inherit; font-weight: 600; border: 2px solid var(--ink); background: transparent; color: var(--ink); border-radius: 99px; padding: 8px 16px; cursor: pointer; min-height: 44px; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:hover { transform: translateY(-1px); }
+  main { max-width: 880px; margin: 0 auto; padding: 24px 20px 120px; }
+  .intro { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 20px 24px; }
+  .intro p { margin: 6px 0; color: var(--muted); }
+  h2 { font-size: 28px; letter-spacing: -.02em; margin: 48px 0 12px; display: flex; align-items: center; gap: 12px; }
+  h2::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 3px solid var(--route); flex: none; }
+  .q { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 20px 24px; margin: 12px 0; transition: border-color .2s; }
+  .q.done { border-color: var(--route); }
+  .q h3 { margin: 0; font-size: 18px; }
+  .q .hint { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .opts label { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 99px; padding: 8px 14px; cursor: pointer; user-select: none; min-height: 44px; }
+  .opts input { accent-color: var(--accent); width: 18px; height: 18px; margin: 0; }
+  .opts label:has(input:checked) { border-color: var(--ink); background: var(--soft); font-weight: 600; }
+  textarea { width: 100%; margin-top: 12px; font: inherit; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; min-height: 44px; resize: vertical; background: #fafbfa; }
+  .vis { margin-top: 12px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 14px; color: var(--muted); }
+  .vis label { display: inline-flex; align-items: center; gap: 6px; border-radius: 99px; padding: 4px 10px; border: 1px solid transparent; cursor: pointer; min-height: 36px; }
+  .vis label:has(input:checked) { border-color: var(--line); background: var(--bg); color: var(--ink); font-weight: 600; }
+  .vis input { accent-color: var(--ink); margin: 0; }
+  .preview { white-space: pre-wrap; background: var(--ink); color: #e6efe9; border-radius: 20px; padding: 20px 24px; font: 13px/1.55 ui-monospace, Consolas, monospace; overflow: auto; max-height: 420px; }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 99px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1>Fragebogen für den Chatbot <span id="count" style="font-weight:400;color:var(--muted)"></span></h1>
+    <button type="button" id="load">Datei laden</button>
+    <button type="button" class="primary" id="save">Antworten speichern</button>
+    <div class="progress"><i id="prog"></i></div>
+  </div>
+</header>
+
+<main>
+  <div class="intro">
+    <p><strong>So funktioniert es:</strong> Kreuze an, was auf dich zutrifft, und ergänze bei Bedarf einen Satz. Leere Fragen ignoriert der Chatbot.</p>
+    <p>Bei jeder Frage wählst du, was der Chatbot damit machen darf: <strong>offen sagen</strong>, <strong>nur allgemein</strong> (er deutet es an und verweist auf dich) oder <strong>nicht verwenden</strong> (wird gar nicht gespeichert).</p>
+    <p>Deine Eingaben bleiben in diesem Browser gespeichert. Am Schluss auf <em>Antworten speichern</em> klicken und die Datei <code>profile-answers.json</code> in den Ordner <code>server</code> des Projekts legen.</p>
+  </div>
+  <div id="form"></div>
+
+  <h2>Das weiss der Chatbot danach</h2>
+  <p style="color:var(--muted);margin-top:0">Nur dieser Text landet in der Datei. „Nicht verwenden“ fehlt hier ganz.</p>
+  <div class="preview" id="preview"></div>
+</main>
+<div class="toast" id="toast"></div>
+<input type="file" id="file" accept=".json,application/json" hidden />
+
+<script>
+// type: one = eine Antwort, many = mehrere. vis: Standard für "Was darf der Chatbot damit?"
+const SECTIONS = [
+  ["Verfügbarkeit und Rahmen", [
+    { id: "start", q: "Ab wann bist du für eine neue Stelle verfügbar?", type: "one", options: ["Ab sofort", "Ab Abschluss (Februar 2027)", "Ab Frühling 2027", "Ab Herbst 2027", "Nach Absprache"] },
+    { id: "pensum", q: "Welches Pensum suchst du?", type: "many", options: ["100 %", "80–100 %", "60–80 %", "Teilzeit bis Studienabschluss", "Praktikum", "Trainee-Programm"] },
+    { id: "kuendigung", q: "Wie lange ist deine Kündigungsfrist heute?", type: "one", options: ["Keine", "1 Monat", "2 Monate", "3 Monate"], vis: "vague" },
+    { id: "ort", q: "Wo möchtest du arbeiten?", type: "many", options: ["Bern", "Biel/Seeland", "Zürich", "Basel", "Luzern", "Romandie", "Ganze Schweiz", "Ausland"] },
+    { id: "modell", q: "Welches Arbeitsmodell bevorzugst du?", type: "one", options: ["Vor Ort", "Hybrid (1–2 Tage remote)", "Hybrid (mehrheitlich remote)", "Remote", "Egal"] },
+    { id: "pendeln", q: "Wie weit pendelst du maximal (eine Richtung)?", type: "one", options: ["Bis 30 Min.", "Bis 45 Min.", "Bis 1 Std.", "Über 1 Std. ok", "Umzug denkbar"] },
+    { id: "bewilligung", q: "Arbeitsbewilligung", type: "one", options: ["Schweizer Bürger", "EU/EFTA", "Bewilligung B/C", "Andere"] },
+    { id: "ausweis", q: "Führerausweis", type: "one", options: ["Kat. B vorhanden", "Kein Führerausweis"] },
+    { id: "lohn", q: "Lohnvorstellung (brutto pro Jahr, 100 %)", type: "one", options: ["Unter 70'000", "70–80'000", "80–90'000", "90–100'000", "Über 100'000", "Nach Marktwert / im Gespräch"], vis: "hidden", hint: "Standard: nicht verwenden. Viele lassen den Chatbot hier nur auf das Gespräch verweisen." },
+  ]],
+  ["Gesuchte Stelle", [
+    { id: "rolle", q: "Welche Rollen interessieren dich?", type: "many", options: ["Controlling", "Finanzanalyse / FP&A", "Rechnungswesen", "Treasury", "Risikomanagement", "Corporate Finance / M&A", "Beratung", "Data Analytics / BI", "Operations Research / Optimierung", "IT-Projektleitung", "Business Analyst", "Trainee-Programm"] },
+    { id: "branche", q: "In welchen Branchen siehst du dich?", type: "many", options: ["Bank", "Versicherung", "Beratung / Wirtschaftsprüfung", "Öffentlicher Verkehr / Mobilität", "Energie", "Gesundheit / Spital", "Industrie", "Detailhandel", "Öffentliche Verwaltung", "Tech / Software", "Offen"] },
+    { id: "groesse", q: "Welche Unternehmensgrösse passt dir?", type: "many", options: ["Startup", "KMU", "Grossunternehmen / Konzern", "Öffentliche Hand", "Egal"] },
+    { id: "ziel", q: "Was willst du in den nächsten 3–5 Jahren erreichen?", type: "many", options: ["Fachlich tief werden (Spezialist)", "Führungsverantwortung übernehmen", "Projekte leiten", "Brücke zwischen Finanzen und IT sein", "Breit verschiedene Bereiche kennenlernen", "Weiterbildung (z. B. CFA, Experte)"] },
+    { id: "suche", q: "Was ist dir bei der nächsten Stelle am wichtigsten?", type: "many", options: ["Lernen und Weiterentwicklung", "Sinnvolle Aufgabe", "Verantwortung", "Gutes Team", "Analytische, knifflige Probleme", "Work-Life-Balance", "Karrierechancen", "Lohn", "Flexibilität"] },
+  ]],
+  ["Fähigkeiten im Detail", [
+    { id: "excel", q: "Was kannst du in Excel?", type: "many", options: ["Formeln & Pivot", "Power Query", "Power Pivot / Datenmodelle", "VBA-Makros", "Finanzmodelle / Bewertungen", "Dashboards"] },
+    { id: "python", q: "Womit arbeitest du in Python?", type: "many", options: ["pandas / NumPy", "Matplotlib / Plotly", "scikit-learn", "Optimierung (Gurobi, PuLP, OR-Tools)", "Automatisierung / Skripte", "Web-Scraping / APIs"] },
+    { id: "daten", q: "Weitere Daten- und BI-Werkzeuge", type: "many", options: ["SQL", "Power BI", "Tableau", "R / RStudio", "Git / GitHub", "Jira / Confluence", "MS Project"] },
+    { id: "sap", q: "Wie gut kennst du ERP-Systeme?", type: "many", options: ["SAP FI", "SAP CO", "SAP als Anwender", "Abacus", "Bexio", "Andere ERP"] },
+    { id: "methoden", q: "Welche Methoden beherrschst du?", type: "many", options: ["Budgetierung & Forecast", "Kostenrechnung", "Reporting", "Internes Kontrollsystem (IKS)", "Unternehmensbewertung", "Statistik / Ökonometrie", "Lineare / ganzzahlige Optimierung (MILP)", "Heuristiken / Simulation", "Prozessmodellierung (BPMN)", "Projektmanagement (agil / klassisch)"] },
+    { id: "zertifikate", q: "Zertifikate oder geplante Weiterbildungen", type: "many", options: ["Keine", "CFA (geplant)", "Fachausweis / Experte Rechnungslegung", "Projektmanagement (IPMA, PMI, Scrum)", "SAP-Zertifikat", "Power BI / Microsoft-Zertifikat"] },
+  ]],
+  ["Arbeitsweise und Persönlichkeit", [
+    { id: "staerken", q: "Deine drei grössten Stärken?", type: "many", options: ["Analytisch", "Strukturiert", "Lösungsorientiert", "Lernt schnell", "Kommunikativ", "Zuverlässig", "Selbständig", "Teamplayer", "Genau / sorgfältig", "Pragmatisch", "Neugierig", "Belastbar"], hint: "Höchstens drei ankreuzen wirkt glaubwürdiger." },
+    { id: "entwicklung", q: "Woran arbeitest du noch (Entwicklungsfeld)?", type: "many", options: ["Delegieren", "Perfektionismus", "Nein sagen", "Präsentieren vor grossen Gruppen", "Geduld bei langsamen Prozessen", "Mehr Branchenerfahrung"], vis: "vague" },
+    { id: "team", q: "Wie arbeitest du am liebsten?", type: "one", options: ["Mehrheitlich im Team", "Ausgeglichen", "Mehrheitlich selbständig"] },
+    { id: "fuehrung", q: "Welche Führungserfahrung hast du?", type: "many", options: ["Keine", "Projektleitung (IT-Projekte bei igs)", "Fachliche Führung", "Personalführung", "Leitung im Verein / Freizeit"] },
+    { id: "beschreibung", q: "Wie würden Kolleginnen und Kollegen dich beschreiben?", type: "many", options: ["Ruhig", "Humorvoll", "Hilfsbereit", "Direkt", "Ehrgeizig", "Gründlich", "Kreativ"] },
+    { id: "motivation", q: "Warum Finanzen und Optimierung?", type: "many", options: ["Ich mag Zahlen, die Entscheidungen verbessern", "Ich löse gerne knifflige Probleme", "Mich reizt die Schnittstelle Finance & IT", "Ich will sehen, dass meine Arbeit wirkt"], hint: "Gern im Textfeld in eigenen Worten." },
+  ]],
+  ["Persönliches", [
+    { id: "sprachenberuf", q: "In welchen Sprachen kannst du im Beruf arbeiten?", type: "many", options: ["Deutsch", "Französisch (Gespräche)", "Französisch (Texte)", "Englisch (Gespräche)", "Englisch (Texte)"] },
+    { id: "zivildienst", q: "Militär / Zivildienst", type: "one", options: ["Zivildienst abgeschlossen", "Zivildienst: noch Tage offen", "Militär abgeschlossen", "Nicht dienstpflichtig"], vis: "vague" },
+    { id: "hobbys", q: "Was machst du in der Freizeit?", type: "many", options: ["Snowboarden", "Wakeboarden", "Schach", "Kochen", "Reisen", "Fitness", "Laufen", "Lesen", "Musik"] },
+    { id: "verein", q: "Engagement neben Arbeit und Studium", type: "many", options: ["Verein", "Studentische Organisation", "Freiwilligenarbeit", "Keines"] },
+    { id: "referenzen", q: "Referenzen", type: "one", options: ["Auf Anfrage verfügbar", "Nur nach Absprache"] },
+  ]],
+  ["Wie der Chatbot auftritt", [
+    { id: "anrede", q: "Wie soll der Chatbot Besucher ansprechen?", type: "one", options: ["Sie (formell)", "Du (locker)", "Wie der Besucher schreibt"], vis: "open" },
+    { id: "ton", q: "Welcher Ton passt zu dir?", type: "one", options: ["Sachlich", "Freundlich und locker", "Mit etwas Humor"], vis: "open" },
+    { id: "kontaktweg", q: "Wie sollen Interessierte dich am besten erreichen?", type: "many", options: ["E-Mail", "LinkedIn", "Telefon (nur auf Anfrage)"], vis: "open" },
+  ]],
+];
+
+const VIS = [["open", "offen sagen"], ["vague", "nur allgemein"], ["hidden", "nicht verwenden"]];
+const KEY = "portfolio-fragebogen-v1";
+const all = SECTIONS.flatMap(([, qs]) => qs);
+const store = {
+  get: () => { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { return {}; } },
+  set: (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* no storage: answers live until the tab closes */ } },
+};
+let state = store.get();
+
+const form = document.getElementById("form");
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+const render = () => {
+  form.innerHTML = SECTIONS.map(([title, qs]) => `
+    <h2>${esc(title)}</h2>
+    ${qs.map((q) => {
+      const s = state[q.id] || {};
+      const picked = s.a || [];
+      const vis = s.v || q.vis || "open";
+      const type = q.type === "one" ? "radio" : "checkbox";
+      return `<div class="q" role="group" aria-labelledby="h-${q.id}" data-id="${q.id}">
+        <h3 id="h-${q.id}">${esc(q.q)}</h3>
+        ${q.hint ? `<p class="hint">${esc(q.hint)}</p>` : ""}
+        <div class="opts">${q.options.map((o) => `<label><input type="${type}" name="${q.id}" value="${esc(o)}" ${picked.includes(o) ? "checked" : ""}/>${esc(o)}</label>`).join("")}</div>
+        <textarea name="${q.id}-note" rows="1" placeholder="Ergänzung oder eigene Antwort (optional)">${esc(s.n || "")}</textarea>
+        <div class="vis">Der Chatbot darf das:
+          ${VIS.map(([v, l]) => `<label><input type="radio" name="${q.id}-vis" value="${v}" ${vis === v ? "checked" : ""}/>${l}</label>`).join("")}
+        </div>
+      </div>`;
+    }).join("")}`).join("");
+  update();
+};
+
+const read = () => {
+  all.forEach((q) => {
+    const box = form.querySelector(`[data-id="${q.id}"]`);
+    const a = [...box.querySelectorAll(`input[name="${q.id}"]:checked`)].map((i) => i.value);
+    const n = box.querySelector("textarea").value.trim();
+    const v = box.querySelector(`input[name="${q.id}-vis"]:checked`).value;
+    state[q.id] = { a, n, v };
+    box.classList.toggle("done", a.length > 0 || n.length > 0);
+  });
+  store.set(state);
+};
+
+const exportData = () => ({
+  version: 1,
+  aktualisiert: new Date().toISOString().slice(0, 10),
+  antworten: all
+    .map((q) => ({ q, s: state[q.id] || {} }))
+    .filter(({ s }) => s.v !== "hidden" && ((s.a || []).length || s.n))
+    .map(({ q, s }) => ({
+      frage: q.q,
+      ...(s.a?.length ? { antwort: s.a } : {}),
+      ...(s.n ? { ergaenzung: s.n } : {}),
+      sichtbarkeit: s.v === "vague" ? "nur allgemein" : "offen",
+    })),
+});
+
+const update = () => {
+  read();
+  const filled = all.filter((q) => (state[q.id]?.a || []).length || state[q.id]?.n).length;
+  document.getElementById("count").textContent = `${filled} von ${all.length}`;
+  document.getElementById("prog").style.width = `${(filled / all.length) * 100}%`;
+  const data = exportData();
+  document.getElementById("preview").textContent = data.antworten.length
+    ? data.antworten.map((x) => `${x.sichtbarkeit === "nur allgemein" ? "(nur allgemein) " : ""}${x.frage}\n  → ${[...(x.antwort || []), x.ergaenzung].filter(Boolean).join("; ")}`).join("\n\n")
+    : "Noch nichts angekreuzt.";
+};
+
+const toast = (msg) => {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2200);
+};
+
+form.addEventListener("input", update);
+form.addEventListener("change", update);
+
+document.getElementById("save").onclick = () => {
+  read();
+  const blob = new Blob([JSON.stringify(exportData(), null, 2) + "\n"], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "profile-answers.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("Gespeichert. Datei in den Ordner server legen.");
+};
+
+// Re-load an earlier export to keep editing. Hidden answers were never exported, so they come from this browser only.
+document.getElementById("load").onclick = () => document.getElementById("file").click();
+document.getElementById("file").onchange = async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    data.antworten.forEach((x) => {
+      const q = all.find((q) => q.q === x.frage);
+      if (q) state[q.id] = { a: x.antwort || [], n: x.ergaenzung || "", v: x.sichtbarkeit === "nur allgemein" ? "vague" : "open" };
+    });
+    render();
+    toast("Antworten geladen.");
+  } catch {
+    toast("Diese Datei ist kein gespeicherter Fragebogen.");
+  }
+};
+
+render();
+</script>
+</body>
+</html>

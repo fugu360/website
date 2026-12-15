@@ -224,10 +224,10 @@ const RouteOptimizer = ({ labels, lang }: { labels: Labels; lang: "de" | "en" })
     (v * KM_PER_UNIT).toLocaleString(lang === "de" ? "de-CH" : "en-GB", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
   return (
-    <div className="relative overflow-hidden rounded-[28px] border border-border bg-card shadow-[0_30px_80px_-40px_hsl(var(--foreground)/0.35)]">
-      <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3 text-xs">
-        <span className="truncate font-medium uppercase tracking-[0.18em] text-muted-foreground">{labels.label}</span>
-        <span className="shrink-0 tabular-nums text-muted-foreground">
+    <div className="relative overflow-hidden rounded-[24px] bg-card shadow-[0_30px_70px_-40px_hsl(var(--foreground)/0.45)] ring-1 ring-border">
+      <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3 text-[13px]">
+        <span className="min-w-0 font-semibold leading-snug">{labels.label}</span>
+        <span className="shrink-0 tabular-nums">
           {labels.stops}: <span className="font-semibold text-foreground">{points.length}</span>
         </span>
       </div>
@@ -257,8 +257,8 @@ const RouteOptimizer = ({ labels, lang }: { labels: Labels; lang: "de" | "en" })
             key={version}
             d={d}
             fill="none"
-            stroke="hsl(var(--accent))"
-            strokeWidth={2.4}
+            stroke="hsl(var(--route))"
+            strokeWidth={3}
             strokeLinejoin="round"
             strokeLinecap="round"
             initial={reduce ? false : { pathLength: 0 }}
@@ -280,7 +280,7 @@ const RouteOptimizer = ({ labels, lang }: { labels: Labels; lang: "de" | "en" })
                     key={`pulse-${version}`}
                     cx={p.x}
                     cy={p.y}
-                    fill="hsl(var(--accent) / 0.25)"
+                    fill="hsl(var(--route) / 0.35)"
                     initial={{ r: 4, opacity: 1 }}
                     animate={{ r: 18, opacity: 0 }}
                     transition={{ duration: 0.8 }}
@@ -291,8 +291,8 @@ const RouteOptimizer = ({ labels, lang }: { labels: Labels; lang: "de" | "en" })
                   cx={p.x}
                   cy={p.y}
                   r={dragging === i ? 17 : 13}
-                  fill="hsl(var(--accent) / 0.14)"
-                  stroke="hsl(var(--accent) / 0.35)"
+                  fill="hsl(var(--route) / 0.18)"
+                  stroke="hsl(var(--route) / 0.6)"
                   strokeDasharray={dragging === i ? "none" : "2 3"}
                   opacity={active ? 1 : 0}
                   style={{ transition: "opacity 150ms, r 150ms" }}
@@ -312,8 +312,8 @@ const RouteOptimizer = ({ labels, lang }: { labels: Labels; lang: "de" | "en" })
                   cx={p.x}
                   cy={p.y}
                   r={active ? 8 : isStart ? 7 : 5}
-                  fill={dragging === i ? "hsl(var(--accent))" : isStart ? "hsl(var(--foreground))" : "hsl(var(--card))"}
-                  stroke={isStart && dragging !== i ? "hsl(var(--foreground))" : "hsl(var(--accent))"}
+                  fill={dragging === i ? "hsl(var(--route))" : isStart ? "hsl(var(--foreground))" : "hsl(var(--card))"}
+                  stroke="hsl(var(--foreground))"
                   strokeWidth={2.2}
                   style={{ transition: "r 150ms" }}
                   pointerEvents="none"
@@ -336,11 +336,11 @@ const RouteOptimizer = ({ labels, lang }: { labels: Labels; lang: "de" | "en" })
                 textAnchor={left ? "end" : "start"}
                 fontSize={i === 0 ? 11 : 10}
                 fontWeight={i === 0 || active ? 650 : 500}
-                fill={active ? "hsl(var(--accent))" : "hsl(var(--foreground) / 0.72)"}
+                fill="hsl(var(--foreground))"
                 stroke="hsl(var(--card))"
                 strokeWidth={3}
                 paintOrder="stroke"
-                fontFamily="Inter Variable, sans-serif"
+                fontFamily="Archivo Variable, Arial, sans-serif"
                 pointerEvents="none"
                 className="select-none"
               >
@@ -365,7 +365,7 @@ const RouteOptimizer = ({ labels, lang }: { labels: Labels; lang: "de" | "en" })
                     cx={points[DEMO].x}
                     cy={points[DEMO].y}
                     fill="none"
-                    stroke="hsl(var(--accent))"
+                    stroke="hsl(var(--foreground))"
                     strokeWidth={1.5}
                     initial={{ r: 7, opacity: 0.9 }}
                     animate={{ r: 22, opacity: 0 }}
@@ -379,7 +379,7 @@ const RouteOptimizer = ({ labels, lang }: { labels: Labels; lang: "de" | "en" })
                   <g transform="translate(-31 -1)" stroke="hsl(var(--background))" strokeWidth={1.3} strokeLinecap="round" strokeLinejoin="round" fill="none">
                     <path d="M0 -5 V5 M-5 0 H5 M-2 -3 L0 -5 L2 -3 M-2 3 L0 5 L2 3 M-3 -2 L-5 0 L-3 2 M3 -2 L5 0 L3 2" />
                   </g>
-                  <text x={7} y={3.5} textAnchor="middle" fontSize={10.5} fontWeight={600} fill="hsl(var(--background))" fontFamily="Inter Variable, sans-serif">
+                  <text x={7} y={3.5} textAnchor="middle" fontSize={10.5} fontWeight={600} fill="hsl(var(--background))" fontFamily="Archivo Variable, Arial, sans-serif">
                     {labels.dragMe}
                   </text>
                 </g>
@@ -389,30 +389,30 @@ const RouteOptimizer = ({ labels, lang }: { labels: Labels; lang: "de" | "en" })
         </svg>
       </div>
 
-      <div className="grid grid-cols-3 border-t border-border text-center">
+      <div className="grid grid-cols-3 border-t border-border">
         <div className="px-3 py-3">
-          <p className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground sm:text-[11px]">{labels.naive}</p>
-          <p className="mt-0.5 whitespace-nowrap font-display text-base tabular-nums sm:text-xl text-muted-foreground line-through decoration-1">{fmt(naive)} km</p>
+          <p className="text-[12px] text-muted-foreground">{labels.naive}</p>
+          <p className="mt-0.5 whitespace-nowrap font-display text-lg font-bold tabular-nums sm:text-2xl text-muted-foreground line-through decoration-2">{fmt(naive)} km</p>
         </div>
         <div className="border-x border-border px-3 py-3">
-          <p className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground sm:text-[11px]">{labels.optimized}</p>
-          <p className="mt-0.5 whitespace-nowrap font-display text-base tabular-nums sm:text-xl">{fmt(optimized)} km</p>
+          <p className="text-[12px] text-muted-foreground">{labels.optimized}</p>
+          <p className="mt-0.5 whitespace-nowrap font-display text-lg font-bold tabular-nums sm:text-2xl">{fmt(optimized)} km</p>
         </div>
         <div className="px-3 py-3">
-          <p className="text-[10px] uppercase tracking-[0.12em] text-muted-foreground sm:text-[11px]">{labels.saved}</p>
-          <motion.p key={saved} initial={reduce ? false : { scale: 1.2 }} animate={{ scale: 1 }} className="mt-0.5 whitespace-nowrap font-display text-base tabular-nums sm:text-xl text-accent">
+          <p className="text-[12px] text-muted-foreground">{labels.saved}</p>
+          <motion.p key={saved} initial={reduce ? false : { scale: 1.2 }} animate={{ scale: 1 }} className="mt-0.5 whitespace-nowrap font-display inline-block rounded-md bg-accent px-1.5 text-lg font-bold tabular-nums text-white sm:text-2xl">
             −{saved}%
           </motion.p>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-3">
-        <p className="max-w-[26rem] text-xs leading-relaxed text-muted-foreground">{labels.hint}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3">
+        <p className="max-w-[28rem] text-[13px] leading-relaxed text-muted-foreground">{labels.hint}</p>
         <div className="flex gap-1.5">
           <button
             type="button"
             onClick={() => addPoint({ x: PAD + Math.random() * (W - 2 * PAD), y: PAD + Math.random() * (H - 2 * PAD) })}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border text-foreground transition-colors hover:border-accent hover:text-accent"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border text-foreground transition-colors hover:border-foreground hover:bg-foreground hover:text-background"
             aria-label={labels.addPoint}
             title={labels.addPoint}
           >
@@ -425,7 +425,7 @@ const RouteOptimizer = ({ labels, lang }: { labels: Labels; lang: "de" | "en" })
               setLastAdded(null);
               setVersion((v) => v + 1);
             }}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border text-foreground transition-colors hover:border-accent hover:text-accent"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border text-foreground transition-colors hover:border-foreground hover:bg-foreground hover:text-background"
             aria-label={labels.shuffle}
             title={labels.shuffle}
           >
@@ -438,7 +438,7 @@ const RouteOptimizer = ({ labels, lang }: { labels: Labels; lang: "de" | "en" })
               setLastAdded(null);
               setVersion((v) => v + 1);
             }}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border text-foreground transition-colors hover:border-accent hover:text-accent"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border text-foreground transition-colors hover:border-foreground hover:bg-foreground hover:text-background"
             aria-label={labels.reset}
             title={labels.reset}
           >
