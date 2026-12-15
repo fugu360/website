@@ -5,12 +5,14 @@ import DerivativesPricingGraphic from "@/components/project-graphics/Derivatives
 import BachelorarbeitGraphic from "@/components/project-graphics/BachelorarbeitGraphic";
 import AgvSchedulingGraphic from "@/components/project-graphics/AgvSchedulingGraphic";
 import MasterarbeitGraphic from "@/components/project-graphics/MasterarbeitGraphic";
+import PortfolioWebsiteGraphic from "@/components/project-graphics/PortfolioWebsiteGraphic";
 
 const graphics: Record<string, FC> = {
   "derivatives-pricing": DerivativesPricingGraphic,
   bachelorarbeit: BachelorarbeitGraphic,
   "agv-scheduling-dss": AgvSchedulingGraphic,
   masterarbeit: MasterarbeitGraphic,
+  "portfolio-website": PortfolioWebsiteGraphic,
 };
 
 const containImage: Record<string, boolean> = {

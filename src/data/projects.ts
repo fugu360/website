@@ -221,7 +221,6 @@ export const projects: Project[] = [
       en: "This website is a personal portfolio showcasing projects, career, education, and contact options. It is built with Vite, React, and Tailwind CSS, uses reusable components and Framer Motion for animations, and organizes content into structured sections, including project cards and detail pages where PDFs can be opened. The site is self-hosted on a Raspberry Pi.",
     },
     githubUrl: "https://github.com/fugu360/website",
-    previewImage: "/assets/projects/portfolio-website-filler-light.svg",
 
     cardTech: ["React", "TypeScript", "GitHub"],
     skills: [
