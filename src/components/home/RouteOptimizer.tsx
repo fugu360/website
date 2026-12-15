@@ -94,6 +94,57 @@ const CITIES: Required<Pt>[] = [
   { name: "Zernez", x: 362, y: 165 },
 ];
 
+// Towns just across the border, so a click near the edge of the field still gets a nearby name.
+// Only used for naming clicked stops; random trips and the plus button stay in Switzerland.
+const NEIGHBOURS: Required<Pt>[] = [
+  { name: "Mulhouse", x: 149, y: 47 },
+  { name: "Freiburg", x: 188, y: 18 },
+  { name: "Titisee", x: 217, y: 28 },
+  { name: "Tuttlingen", x: 264, y: 20 },
+  { name: "Singen", x: 266, y: 46 },
+  { name: "Waldshut", x: 217, y: 61 },
+  { name: "Friedrichshafen", x: 315, y: 57 },
+  { name: "Ravensburg", x: 325, y: 43 },
+  { name: "Memmingen", x: 369, y: 20 },
+  { name: "Kempten", x: 379, y: 49 },
+  { name: "Lindau", x: 331, y: 70 },
+  { name: "Feldkirch", x: 324, y: 104 },
+  { name: "Bludenz", x: 341, y: 114 },
+  { name: "St. Anton", x: 376, y: 117 },
+  { name: "Livigno", x: 366, y: 183 },
+  { name: "Tirano", x: 368, y: 220 },
+  { name: "Sondrio", x: 345, y: 225 },
+  { name: "Chiavenna", x: 309, y: 208 },
+  { name: "Lecco", x: 308, y: 260 },
+  { name: "Bergamo", x: 330, y: 278 },
+  { name: "Varese", x: 264, y: 264 },
+  { name: "Verbania", x: 243, y: 253 },
+  { name: "Domodossola", x: 223, y: 231 },
+  { name: "Aosta", x: 148, y: 274 },
+  { name: "Courmayeur", x: 121, y: 267 },
+  { name: "Chamonix", x: 113, y: 253 },
+  { name: "Albertville", x: 77, y: 280 },
+  { name: "Annecy", x: 56, y: 255 },
+  { name: "Thonon", x: 83, y: 202 },
+  { name: "Saint-Claude", x: 36, y: 200 },
+  { name: "Pontarlier", x: 74, y: 142 },
+  { name: "Champagnole", x: 40, y: 160 },
+  { name: "Besançon", x: 48, y: 104 },
+  { name: "Vesoul", x: 58, y: 61 },
+  { name: "Montbéliard", x: 108, y: 74 },
+  { name: "Belfort", x: 113, y: 59 },
+  { name: "Gex", x: 51, y: 206 },
+  { name: "Lure", x: 85, y: 54 },
+  { name: "Luxeuil", x: 76, y: 39 },
+  { name: "Jussey", x: 39, y: 38 },
+  { name: "Remiremont", x: 92, y: 28 },
+  { name: "Breno", x: 379, y: 249 },
+  { name: "Lovere", x: 360, y: 265 },
+  { name: "Aix-les-Bains", x: 39, y: 279 },
+  { name: "Varallo", x: 221, y: 265 },
+  { name: "Oyonnax", x: 20, y: 215 },
+];
+
 const byName = (name: string) => CITIES.find((c) => c.name === name)!;
 // Deliberately zig-zag order, so "no plan" (visiting in this order) is clearly worse.
 const START: Pt[] = ["Bern", "Lugano", "Basel", "Genf", "St. Gallen", "Sion", "Zürich", "Lausanne", "Chur", "Biel", "Luzern"].map(byName);
@@ -233,19 +284,19 @@ const RouteOptimizer = ({ labels, lang }: { labels: Labels; lang: "de" | "en" })
   const addPoint = (p: Pt) => {
     markTouched();
     if (points.length >= MAX_POINTS) return;
-    // A new stop is the nearest town not yet on the trip, placed where that town really is.
+    // The stop stays where it was placed and is named after the nearest town not yet on the trip.
     const used = new Set(points.map((pt) => pt.name));
-    let stop: Pt = { ...p, name: `${labels.stop} ${points.length + 1}` }; // only if every town is already on the trip
+    let name = `${labels.stop} ${points.length + 1}`; // only if every town is already on the trip
     let best = Infinity;
-    CITIES.forEach((c) => {
+    [...CITIES, ...NEIGHBOURS].forEach((c) => {
       const d = dist(c, p);
       if (!used.has(c.name) && d < best) {
         best = d;
-        stop = c;
+        name = c.name;
       }
     });
     setLastAdded(points.length);
-    setPoints([...points, stop]);
+    setPoints([...points, { x: p.x, y: p.y, name }]);
     setVersion((v) => v + 1);
   };
 
