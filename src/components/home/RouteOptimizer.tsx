@@ -41,6 +41,57 @@ const CITIES: Required<Pt>[] = [
   { name: "Schwyz", x: 251, y: 128 },
   { name: "Glarus", x: 283, y: 126 },
   { name: "Bellinzona", x: 280, y: 222 },
+  // Smaller towns: new stops are named after the nearest of these not yet on the trip.
+  { name: "Frauenfeld", x: 270, y: 68 },
+  { name: "Wil", x: 281, y: 79 },
+  { name: "Rapperswil", x: 264, y: 106 },
+  { name: "Baden", x: 224, y: 78 },
+  { name: "Liestal", x: 180, y: 77 },
+  { name: "Delémont", x: 150, y: 90 },
+  { name: "Porrentruy", x: 129, y: 84 },
+  { name: "La Chaux-de-Fonds", x: 110, y: 120 },
+  { name: "Burgdorf", x: 172, y: 124 },
+  { name: "Langenthal", x: 185, y: 107 },
+  { name: "Sursee", x: 209, y: 112 },
+  { name: "Engelberg", x: 232, y: 151 },
+  { name: "Altdorf", x: 250, y: 145 },
+  { name: "Andermatt", x: 247, y: 172 },
+  { name: "Airolo", x: 248, y: 184 },
+  { name: "Disentis", x: 266, y: 165 },
+  { name: "Ilanz", x: 294, y: 157 },
+  { name: "Thusis", x: 312, y: 165 },
+  { name: "St. Moritz", x: 343, y: 188 },
+  { name: "Scuol", x: 378, y: 154 },
+  { name: "Poschiavo", x: 360, y: 207 },
+  { name: "Buchs", x: 315, y: 112 },
+  { name: "Appenzell", x: 309, y: 94 },
+  { name: "Rorschach", x: 316, y: 77 },
+  { name: "Kreuzlingen", x: 291, y: 58 },
+  { name: "Arosa", x: 330, y: 156 },
+  { name: "Zermatt", x: 181, y: 242 },
+  { name: "Sierre", x: 165, y: 211 },
+  { name: "Martigny", x: 129, y: 232 },
+  { name: "Monthey", x: 119, y: 215 },
+  { name: "Gstaad", x: 146, y: 190 },
+  { name: "Bulle", x: 128, y: 174 },
+  { name: "Payerne", x: 119, y: 151 },
+  { name: "Morges", x: 85, y: 186 },
+  { name: "Nyon", x: 65, y: 201 },
+  { name: "Vallorbe", x: 76, y: 164 },
+  { name: "Frutigen", x: 174, y: 178 },
+  { name: "Meiringen", x: 215, y: 162 },
+  { name: "Sarnen", x: 220, y: 143 },
+  { name: "Einsiedeln", x: 258, y: 117 },
+  { name: "Uster", x: 256, y: 92 },
+  { name: "Lenzburg", x: 214, y: 87 },
+  { name: "Mendrisio", x: 276, y: 259 },
+  { name: "Biasca", x: 276, y: 204 },
+  { name: "Faido", x: 262, y: 190 },
+  { name: "Moutier", x: 152, y: 100 },
+  { name: "Murten", x: 133, y: 139 },
+  { name: "Verbier", x: 141, y: 233 },
+  { name: "Grindelwald", x: 204, y: 174 },
+  { name: "Zernez", x: 362, y: 165 },
 ];
 
 const byName = (name: string) => CITIES.find((c) => c.name === name)!;
@@ -182,19 +233,19 @@ const RouteOptimizer = ({ labels, lang }: { labels: Labels; lang: "de" | "en" })
   const addPoint = (p: Pt) => {
     markTouched();
     if (points.length >= MAX_POINTS) return;
-    // Name a new stop after the nearest town not yet on the trip, if one is close by.
+    // A new stop is the nearest town not yet on the trip, placed where that town really is.
     const used = new Set(points.map((pt) => pt.name));
-    let name = `${labels.stop} ${points.length + 1}`;
-    let best = 40;
+    let stop: Pt = { ...p, name: `${labels.stop} ${points.length + 1}` }; // only if every town is already on the trip
+    let best = Infinity;
     CITIES.forEach((c) => {
       const d = dist(c, p);
       if (!used.has(c.name) && d < best) {
         best = d;
-        name = c.name;
+        stop = c;
       }
     });
     setLastAdded(points.length);
-    setPoints([...points, { ...p, name }]);
+    setPoints([...points, stop]);
     setVersion((v) => v + 1);
   };
 
@@ -411,7 +462,12 @@ const RouteOptimizer = ({ labels, lang }: { labels: Labels; lang: "de" | "en" })
         <div className="flex gap-1.5">
           <button
             type="button"
-            onClick={() => addPoint({ x: PAD + Math.random() * (W - 2 * PAD), y: PAD + Math.random() * (H - 2 * PAD) })}
+            onClick={() => {
+              // Add a random town that is not on the trip yet, at its real position.
+              const used = new Set(points.map((pt) => pt.name));
+              const free = CITIES.filter((c) => !used.has(c.name));
+              addPoint(free.length ? free[Math.floor(Math.random() * free.length)] : { x: PAD + Math.random() * (W - 2 * PAD), y: PAD + Math.random() * (H - 2 * PAD) });
+            }}
             className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-border text-foreground transition-colors hover:border-foreground hover:bg-foreground hover:text-background"
             aria-label={labels.addPoint}
             title={labels.addPoint}
