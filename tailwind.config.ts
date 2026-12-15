@@ -15,8 +15,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ["'Inter Variable'", "ui-sans-serif", "system-ui", "sans-serif"],
-        display: ["'Fraunces Variable'", "ui-serif", "Georgia", "serif"],
+        sans: ["'Archivo Variable'", "'Helvetica Neue'", "Arial", "sans-serif"],
+        display: ["'Bricolage Grotesque Variable'", "'Archivo Variable'", "sans-serif"],
       },
       colors: {
         border: "hsl(var(--border))",

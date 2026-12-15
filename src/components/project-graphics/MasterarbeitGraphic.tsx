@@ -87,13 +87,13 @@ const MasterarbeitGraphic = () => {
 
       {/* lines */}
       <path d={linePath(milp)} fill="none" stroke={C.muted} strokeWidth={2.2} strokeDasharray="7 5" />
-      <path d={linePath(cohort)} fill="none" stroke={C.accentSoft} strokeWidth={3} strokeLinecap="round" />
+      <path d={linePath(cohort)} fill="none" stroke={C.second} strokeWidth={3} strokeLinecap="round" />
       <path d={linePath(multi)} fill="none" stroke={C.accent} strokeWidth={3.5} strokeLinecap="round" />
 
       {/* direct labels */}
       {[
         { pts: milp, label: t.milp, color: C.muted, dy: 0 },
-        { pts: cohort, label: t.cohort, color: "#7C74EC", dy: -6 },
+        { pts: cohort, label: t.cohort, color: C.second, dy: -6 },
         { pts: multi, label: t.multi, color: C.accent, dy: 8 },
       ].map(({ pts, label, color, dy }) => (
         <g key={label}>

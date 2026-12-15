@@ -27,6 +27,8 @@ import { setSeo } from "@/lib/seo";
 
 // Clean Swiss-railway look: white space, one strong red, light headlines ending with a full stop.
 const RED = "#EB0000";
+// Darker SBB red for small text on white or light grey (WCAG AA contrast).
+const RED_TEXT = "#C60018";
 const NAVY = "#2D327D";
 const INK = "#212121";
 const GREY = "#666666";
@@ -285,7 +287,7 @@ const RouteMap = ({ t }: { t: SbbContent }) => {
 
   return (
     <div>
-      <div className="relative mx-4 md:mx-10 mt-16 mb-14">
+      <div className="relative mx-4 md:mx-10 mt-16 mb-20 sm:mb-14">
         <div className="h-2 rounded-full" style={{ backgroundColor: LINE }} />
         <motion.div
           className="absolute left-0 top-0 h-2 rounded-full"
@@ -317,10 +319,10 @@ const RouteMap = ({ t }: { t: SbbContent }) => {
               style={{ borderColor: index <= active ? RED : "#BDBDBD" }}
             />
             <span
-              className={`absolute top-8 whitespace-nowrap text-xs sm:text-sm font-bold transition-colors ${
+              className={`absolute whitespace-nowrap text-xs sm:text-sm font-bold transition-colors ${index % 2 ? "top-[3.4rem] sm:top-8" : "top-8"} ${
                 index === 0 ? "left-0" : index === stations.length - 1 ? "right-0" : "left-1/2 -translate-x-1/2"
               }`}
-              style={{ color: active === index ? RED : INK }}
+              style={{ color: active === index ? RED_TEXT : INK }}
             >
               {item.short}
             </span>
@@ -376,7 +378,7 @@ const ProofCard = ({ item, t }: { item: SbbContent["proof"]["items"][number]; t:
           </span>
           <span className="mt-4 text-2xl font-light leading-tight">{item.title}</span>
           <span className="mt-2 text-[15px]" style={{ color: GREY }}>{item.tag}</span>
-          <span className="mt-auto inline-flex items-center gap-2 text-sm font-bold" style={{ color: RED }}>
+          <span className="mt-auto inline-flex items-center gap-2 text-sm font-bold" style={{ color: RED_TEXT }}>
             <RotateCcw size={15} />
             {t.proof.flip}
           </span>
@@ -384,7 +386,7 @@ const ProofCard = ({ item, t }: { item: SbbContent["proof"]["items"][number]; t:
 
         {/* Back */}
         <div className={`${face} text-white [transform:rotateY(180deg)]`} style={{ backgroundColor: RED }}>
-          <p className="text-xs font-bold uppercase tracking-wider text-white/80">{t.proof.backLabel}</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-white">{t.proof.backLabel}</p>
           <p className="mt-3 text-xl font-light leading-snug">{item.relevance}</p>
           <div className="mt-auto flex items-center justify-between gap-3">
             <Link
@@ -438,11 +440,10 @@ const HobbyCard = ({ hobby, index, hint }: { hobby: SbbContent["personal"]["hobb
   const Icon = hobbyIcons[hobby.icon];
   return (
     <motion.li
-      initial={{ opacity: 0, y: 20, rotate: 0 }}
-      whileInView={{ opacity: 1, y: 0, rotate: hobbyTilt[index % hobbyTilt.length] }}
+      initial={false}
+      animate={{ rotate: hobbyTilt[index % hobbyTilt.length] }}
       whileHover={{ rotate: 0, y: -6 }}
-      viewport={{ once: true }}
-      transition={{ type: "spring", stiffness: 200, damping: 18, delay: index * 0.08 }}
+      transition={{ type: "spring", stiffness: 200, damping: 18 }}
     >
       <button
         type="button"
@@ -524,25 +525,21 @@ const Timeline = ({ t }: { t: SbbContent }) => (
     <ol className="relative flex min-w-[640px] justify-between pt-2">
       <span className="absolute left-3 right-3 top-[18px] h-1.5" style={{ backgroundColor: RED }} aria-hidden="true" />
       {t.timeline.stops.map((stop, index) => (
-        <motion.li
+        <li
           key={stop.year}
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: index * 0.12 }}
           className="relative flex w-28 flex-col items-center text-center"
         >
           <span
             className={`relative z-10 rounded-full border-4 ${stop.destination ? "h-9 w-9 -mt-1" : "h-7 w-7"}`}
             style={{ borderColor: RED, backgroundColor: stop.destination ? RED : "#fff" }}
           />
-          <span className="mt-3 font-bold tabular-nums" style={{ color: stop.destination ? RED : INK }}>
+          <span className="mt-3 font-bold tabular-nums" style={{ color: stop.destination ? RED_TEXT : INK }}>
             {stop.year}
           </span>
-          <span className={`mt-1 text-sm leading-snug ${stop.destination ? "font-bold" : ""}`} style={{ color: stop.destination ? RED : GREY }}>
+          <span className={`mt-1 text-sm leading-snug ${stop.destination ? "font-bold" : ""}`} style={{ color: stop.destination ? RED_TEXT : GREY }}>
             {stop.label}
           </span>
-        </motion.li>
+        </li>
       ))}
     </ol>
   </div>
@@ -568,22 +565,22 @@ const SbbPage = () => {
   }, [lang, t.meta.description, t.meta.title]);
 
   return (
-    <div className="min-h-screen bg-white antialiased" style={{ fontFamily: fontStack, color: INK }} lang={lang}>
+    <div className="min-h-screen bg-white antialiased [&_:focus-visible]:outline-[#EB0000]" style={{ fontFamily: fontStack, color: INK }} lang={lang}>
       {/* Header */}
       <header className="sticky top-0 z-40 border-b bg-white/95 backdrop-blur" style={{ borderColor: LINE }}>
         <div className={`${container} flex h-16 items-center justify-between gap-4`}>
           <Link to={lang === "de" ? "/sbb" : "/sbb/fr"} className="flex items-center gap-3">
             <span className="block h-7 w-1.5" style={{ backgroundColor: RED }} aria-hidden="true" />
-            <span className="text-lg font-bold tracking-tight">Benjamin Oehrli</span>
+            <span className="whitespace-nowrap text-base font-bold tracking-tight min-[360px]:text-lg">Benjamin Oehrli</span>
           </Link>
-          <nav className="flex items-center gap-4 text-sm md:gap-7">
+          <nav className="flex items-center gap-2 text-sm min-[360px]:gap-4 md:gap-7">
             <Link to="/" className="hidden transition-colors hover:text-[#EB0000] sm:inline">
               {t.nav.portfolio}
             </Link>
-            <Link to={switchTo} aria-label={t.nav.switchAria} className="font-bold transition-colors hover:text-[#EB0000]">
+            <Link to={switchTo} aria-label={t.nav.switchAria} className="inline-flex h-11 min-w-11 items-center justify-center font-bold transition-colors hover:text-[#EB0000]">
               {t.nav.switchLabel}
             </Link>
-            <a href="#kontakt" className="rounded-sm px-4 py-2 font-bold text-white" style={{ backgroundColor: RED }}>
+            <a href="#kontakt" className="inline-flex h-11 items-center rounded-sm px-3 font-bold text-white min-[360px]:px-4" style={{ backgroundColor: RED }}>
               {t.nav.contact}
             </a>
           </nav>
@@ -760,7 +757,7 @@ const SbbPage = () => {
         <div className={`${container} grid items-center gap-8 lg:grid-cols-[1fr_auto]`}>
           <div>
             <h2 className="text-[2.5rem] font-light leading-tight md:text-[3.5rem]">{t.contact.title}</h2>
-            <p className="mt-2 text-lg text-white/85">{t.contact.text}</p>
+            <p className="mt-2 text-lg text-white">{t.contact.text}</p>
           </div>
           <div className="flex flex-wrap gap-3">
             <a

@@ -28,7 +28,7 @@ const vehicles: { name: string; color: string; blocks: Block[] }[] = [
   },
   {
     name: "AGV 2",
-    color: "#7C74EC",
+    color: C.second,
     blocks: [
       { s: 0, e: 11, kind: "idle" },
       { s: 11, e: 36, label: "T5", kind: "task" },

@@ -7,6 +7,8 @@ Der Chat auf der Website besteht aus zwei Teilen:
 
 Der Bot kennt nur, was auf der Website steht: `src/data/homeContent.ts` (Deutsch) und `src/data/projects.ts`. Wenn du dort etwas änderst und neu baust, weiss der Bot es auch. Die SBB-Seite ist bewusst **nicht** im Wissen.
 
+Dazu kommen deine Antworten aus dem Fragebogen (siehe unten), falls die Datei `server/profile-answers.json` existiert.
+
 ## Einmalige Einrichtung auf dem Pi
 
 1. API-Schlüssel erstellen: https://platform.claude.com → API Keys. Unter *Billing* Guthaben aufladen und am besten ein monatliches Limit setzen.
@@ -32,6 +34,21 @@ cd ~/nextapp && git pull && npm install && npm run build && npm run build:server
   && sudo systemctl restart portfolio-chat && sudo systemctl reload apache2
 ```
 
+## Fragebogen: mehr Wissen für den Bot
+
+1. Lokal `npm run dev` starten und http://localhost:8080/tools/fragebogen.html öffnen.
+2. Ankreuzen und bei jeder Frage wählen, ob der Bot es **offen sagen**, **nur allgemein** andeuten oder **nicht verwenden** darf. „Nicht verwenden“ landet gar nicht in der Datei.
+3. *Antworten speichern* klicken und die heruntergeladene `profile-answers.json` in den Ordner `server` legen.
+4. Die Datei ist absichtlich nicht in Git (persönliche Angaben). Auf den Pi kopierst du sie so:
+
+   ```bash
+   scp server/profile-answers.json pi@<pi-adresse>:~/nextapp/server/
+   ```
+
+   Der Server liest sie bei der nächsten Frage automatisch neu, ein Neustart ist nicht nötig.
+
+Später ändern: Fragebogen öffnen, mit *Datei laden* die alte Datei laden, anpassen, wieder speichern und kopieren.
+
 ## Kosten und Limits
 
 - Modell: Claude Opus 5.5 mit tiefem Aufwand. Das Website-Wissen (rund 15 000 Tokens) wird eine Stunde lang gecacht. Eine Antwort kostet dann etwa 1 bis 2 Rappen; die erste Frage nach einer längeren Pause etwa 12 bis 15 Rappen, weil der Cache neu geschrieben wird.
@@ -51,8 +68,12 @@ journalctl -u portfolio-chat -n 50       # Log: jede Antwort mit Token-Verbrauch
 
 ## Lokal testen
 
-```bash
+Anmelden geht am einfachsten im Browser mit `ant auth login` (Claude-Console-Konto, kein Schlüssel nötig). Alternativ einen API-Schlüssel als Umgebungsvariable setzen. Den Schlüssel nie in eine Datei im Projekt oder in einen Chat kopieren.
+
+```powershell
 npm run build:server
-ANTHROPIC_API_KEY=... npm run chat     # Server auf Port 3001
-npm run dev                            # Vite leitet /api an den Server weiter
+$env:ANTHROPIC_API_KEY = "sk-ant-..."   # nur nötig ohne ant auth login
+npm run chat                             # Server auf Port 3001
 ```
+
+In einem zweiten Terminal `npm run dev` starten. Vite leitet `/api` an den Server weiter.

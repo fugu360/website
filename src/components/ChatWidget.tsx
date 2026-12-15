@@ -12,32 +12,32 @@ const MAX_TURNS = 8; // user questions per conversation; keeps requests small
 
 const copy = {
   de: {
-    open: "Frag über mich",
-    title: "Frag über Benjamin",
-    subtitle: "KI-Assistent · antwortet aus dieser Website",
-    welcome: "Hallo! Ich beantworte Fragen über Benjamin: Studium, Erfahrung, Projekte, Sprachen. Was möchtest du wissen?",
+    open: "Frag mich",
+    title: "Benjamin (KI)",
+    subtitle: "KI, die in meinem Namen antwortet",
+    welcome: "Hallo, ich bin Benjamin, bzw. eine KI, die mit meinen eigenen Angaben in meinem Namen antwortet. Frag mich zu Studium, Erfahrung, Projekten oder wann ich verfügbar bin.",
     placeholder: "Deine Frage …",
     send: "Senden",
     close: "Chat schliessen",
     reset: "Neues Gespräch",
-    suggestions: ["Was macht Benjamin heute beruflich?", "Worum geht es in der Masterarbeit?", "Welche Programmiersprachen kann er?", "Welche Sprachen spricht Benjamin?"],
-    note: "KI-Antworten können ungenau sein. Für Verbindliches: E-Mail an Benjamin.",
-    limit: "Dieses Gespräch ist am Limit. Starte ein neues oder schreib Benjamin direkt.",
-    offline: "Der Chat ist gerade nicht erreichbar. Schreib Benjamin gerne direkt.",
+    suggestions: ["Ab wann bist du verfügbar?", "Was machst du heute beruflich?", "Worum geht es in deiner Masterarbeit?", "Welche Programmiersprachen kannst du?"],
+    note: "KI-Antworten können ungenau sein. Für Verbindliches schreib mir eine E-Mail.",
+    limit: "Dieses Gespräch ist am Limit. Starte ein neues oder schreib mir direkt.",
+    offline: "Der Chat ist gerade nicht erreichbar. Schreib mir gerne direkt.",
   },
   en: {
-    open: "Ask about me",
-    title: "Ask about Benjamin",
-    subtitle: "AI assistant · answers from this website",
-    welcome: "Hi! I answer questions about Benjamin: studies, experience, projects, languages. What would you like to know?",
+    open: "Ask me",
+    title: "Benjamin (AI)",
+    subtitle: "An AI answering in my name",
+    welcome: "Hi, I'm Benjamin, or rather an AI answering in my name from my own notes. Ask me about my studies, experience, projects or when I'm available.",
     placeholder: "Your question …",
     send: "Send",
     close: "Close chat",
     reset: "New conversation",
-    suggestions: ["What does Benjamin do today?", "What is the master's thesis about?", "Which programming languages does he use?", "Which languages does Benjamin speak?"],
-    note: "AI answers can be inaccurate. For anything binding, email Benjamin.",
-    limit: "This conversation has reached its limit. Start a new one or contact Benjamin directly.",
-    offline: "The chat is not available right now. Feel free to contact Benjamin directly.",
+    suggestions: ["When are you available?", "What do you do today?", "What is your master's thesis about?", "Which programming languages do you use?"],
+    note: "AI answers can be inaccurate. For anything binding, email me.",
+    limit: "This conversation has reached its limit. Start a new one or contact me directly.",
+    offline: "The chat is not available right now. Feel free to contact me directly.",
   },
 };
 
@@ -209,14 +209,14 @@ const ChatWidget = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 12 }}
             onClick={() => setOpen(true)}
-            className="group fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-full bg-foreground py-2 pl-2 pr-4 text-sm font-medium text-background shadow-lg ring-1 ring-white/20 transition-colors hover:bg-accent sm:bottom-8 sm:right-8"
+            className="group fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-full bg-foreground p-2 min-[380px]:pr-4 text-sm font-medium text-background shadow-lg ring-1 ring-white/20 transition-colors hover:bg-accent sm:bottom-8 sm:right-8"
             aria-label={t.open}
           >
             <span className="relative flex h-8 w-8 items-center justify-center rounded-full bg-accent text-white transition-colors group-hover:bg-white/20">
               <MessageCircle size={16} />
               <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-foreground group-hover:ring-accent" />
             </span>
-            {t.open}
+            <span className="hidden min-[380px]:inline">{t.open}</span>
           </motion.button>
         )}
       </AnimatePresence>

@@ -22,10 +22,7 @@ type HomeContent = {
   nav: { label: string; href: string }[];
   hero: {
     status: string;
-    kicker: string;
-    titleA: string;
-    titleAccent: string;
-    titleB: string;
+    title: string;
     lead: string;
     ctaWork: string;
     ctaContact: string;
@@ -107,10 +104,7 @@ export const homeContent: Record<Language, HomeContent> = {
     ],
     hero: {
       status: "Offen für neue Aufgaben ab Herbst 2027",
-      kicker: "Benjamin Oehrli · Finance × Operations Research",
-      titleA: "Komplexe Probleme,",
-      titleAccent: "klare",
-      titleB: "Entscheide.",
+      title: "Komplexe Probleme, klare Entscheide.",
       lead: "Ich studiere Financial Management an der Universität Bern und arbeite bei igs Bern in Controlling und IT-Projektleitung. Meine Stärke: Finanzen, Daten und Optimierung zu Lösungen verbinden, die im Alltag funktionieren.",
       ctaWork: "Projekte ansehen",
       ctaContact: "Kontakt",
@@ -126,7 +120,7 @@ export const homeContent: Record<Language, HomeContent> = {
       addPoint: "Stopp hinzufügen",
       stop: "Stopp",
       dragMe: "Zieh mich",
-      label: "Rundreise Schweiz · live optimiert",
+      label: "Rundreise durch die Schweiz, live optimiert",
     },
     now: {
       eyebrow: "Profil",
@@ -136,7 +130,7 @@ export const homeContent: Record<Language, HomeContent> = {
       todayPlace: "igs Bern",
       studyLabel: "Studium",
       study: "MSc Financial Management",
-      studyMeta: "Universität Bern · Abschluss Februar 2027",
+      studyMeta: "Universität Bern, Abschluss Februar 2027",
       langLabel: "Sprachen",
       languages: [
         { name: "Deutsch", level: "Muttersprache", hello: "Grüezi" },
@@ -265,10 +259,7 @@ export const homeContent: Record<Language, HomeContent> = {
     ],
     hero: {
       status: "Open to new roles from autumn 2027",
-      kicker: "Benjamin Oehrli · Finance × Operations Research",
-      titleA: "Complex problems,",
-      titleAccent: "clear",
-      titleB: "decisions.",
+      title: "Complex problems, clear decisions.",
       lead: "I study Financial Management at the University of Bern and work at igs Bern in controlling and IT project management. My strength: combining finance, data and optimisation into solutions that work in practice.",
       ctaWork: "See projects",
       ctaContact: "Contact",
@@ -284,7 +275,7 @@ export const homeContent: Record<Language, HomeContent> = {
       addPoint: "Add stop",
       stop: "Stop",
       dragMe: "Drag me",
-      label: "Swiss round trip · optimised live",
+      label: "A round trip through Switzerland, optimised live",
     },
     now: {
       eyebrow: "Profile",
@@ -294,7 +285,7 @@ export const homeContent: Record<Language, HomeContent> = {
       todayPlace: "igs Bern",
       studyLabel: "Studies",
       study: "MSc Financial Management",
-      studyMeta: "University of Bern · graduating February 2027",
+      studyMeta: "University of Bern, graduating February 2027",
       langLabel: "Languages",
       languages: [
         { name: "German", level: "Native", hello: "Grüezi" },

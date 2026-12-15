@@ -3,6 +3,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useLayoutEffect, useRef } from "react";
+import { MotionConfig } from "framer-motion";
 import { BrowserRouter, Routes, Route, useLocation, useNavigationType } from "react-router-dom";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
@@ -111,6 +112,7 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <LanguageProvider>
+          <MotionConfig reducedMotion="user">
           <ScrollToTop />
           <GoToTopButton />
           <ChatWidget />
@@ -124,6 +126,7 @@ const App = () => (
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </MotionConfig>
         </LanguageProvider>
       </BrowserRouter>
     </TooltipProvider>

@@ -1,15 +1,16 @@
-// Shared look for the hand-built project charts, matched to the site palette.
+// Shared look for the hand-built project charts, matched to the site palette (forest ink, route orange, green).
 export const C = {
   bg: "#FFFFFF",
-  ink: "#16181D",
-  accent: "#5146E6",
-  accentSoft: "#A9A3F2",
-  accentWash: "#EEEDFD",
-  warm: "#E08A2E",
-  muted: "#6B6F7B",
+  ink: "#13261F",
+  accent: "#E2491B",
+  accentSoft: "#F5A98F",
+  accentWash: "#FDE8E0",
+  warm: "#D99A1A",
+  second: "#2F6B57",
+  muted: "#4E5D57",
   faint: "#B9BCC4",
-  grid: "#ECEAE4",
-  font: "'Inter Variable', Inter, system-ui, sans-serif",
+  grid: "#E4E9E5",
+  font: "'Archivo Variable', Arial, sans-serif",
 };
 
 export const W = 800;
